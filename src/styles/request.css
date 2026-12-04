@@ -1,0 +1,485 @@
+/* The scan-report request: the two paths, the file, the fields, the check in the margin, and the review. */
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+/* the request's own instructions, above the two ways to answer it */
+.instructions {
+  max-width: 34em;
+  margin-bottom: var(--s-5);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.path {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 11px 16px 12px 18px;
+  border-radius: var(--r-card);
+  background: var(--wash-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+.path input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.path .icon {
+  flex: none;
+  color: var(--quiet);
+}
+.path-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.path-detail {
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+}
+.path:has(input:checked) .path-detail {
+  color: var(--v-ink);
+}
+.path:has(input:checked) {
+  background: var(--v-wash);
+  box-shadow: inset 0 0 0 1.5px var(--v);
+  color: var(--v-ink);
+}
+.path:has(input:checked) .icon {
+  color: var(--v);
+}
+.path:has(input:focus-visible) {
+  outline: 2px solid var(--v);
+  outline-offset: 2px;
+}
+.path:active {
+  transform: scale(0.985);
+}
+.path-body {
+  margin-top: var(--s-5);
+  animation: rise var(--dur-enter) var(--ease-out);
+}
+
+/* the file */
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 124px;
+  padding: 20px;
+  border: 1.5px dashed var(--dash);
+  border-radius: var(--r-card);
+  background: var(--wash-3);
+  color: var(--body);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+.drop .icon {
+  color: var(--v);
+}
+.drop[data-dragging] {
+  border-color: var(--v);
+  background: var(--v-mist);
+}
+.drop[data-invalid] {
+  border-color: var(--rouge);
+}
+.upload:has(.file-input:focus-visible) .drop {
+  outline: 2px solid var(--v);
+  outline-offset: 2px;
+}
+.drop-kinds {
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  animation: rise var(--dur-enter) var(--ease-out);
+}
+.file-row.skeleton {
+  border: 0;
+}
+.file-text {
+  flex: 1;
+  min-width: 0;
+}
+.file-name {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-meta {
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.file-actions {
+  display: flex;
+  gap: 8px;
+}
+.file-glyph {
+  flex: none;
+}
+.file-sheet,
+.file-fold {
+  stroke: var(--dash);
+  stroke-width: 1.2;
+}
+.file-sheet {
+  fill: var(--paper);
+}
+.file-fold {
+  fill: none;
+}
+.file-tag {
+  fill: var(--slate);
+}
+.file-type {
+  fill: var(--paper);
+  font: 700 6.4px var(--sans);
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+}
+
+/* the questions, and a suggested answer for "who holds the report" */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: var(--s-5);
+  cursor: pointer;
+}
+.check-row input {
+  flex: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transition:
+    background-color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.check-row input:checked {
+  background: var(--v) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.3l2.8 2.8L12.5 4.8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+  box-shadow: none;
+}
+.check-row input:active {
+  transform: scale(0.92);
+}
+.check-label {
+  display: block;
+  color: var(--ink);
+}
+.check-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+}
+.suggest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-top: 8px;
+  padding: 0 11px;
+  border-radius: var(--r-chip);
+  background: var(--v-wash);
+  color: var(--v-ink);
+  font-size: var(--text-cap);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+.suggest-why {
+  color: var(--body);
+}
+.suggest:active {
+  transform: scale(0.97);
+}
+.form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--rule);
+}
+/* the draft's state, and a way to throw it away */
+.foot-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--s-4);
+}
+.discard {
+  position: relative;
+}
+.discard-pop {
+  left: -12px;
+  bottom: calc(100% + 10px);
+  width: 290px;
+  --origin: left bottom;
+}
+
+/* what happens once it's sent, said before the button */
+.send-next {
+  margin-top: var(--s-5);
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--wash);
+}
+.send-next p:last-child {
+  margin-top: 2px;
+  max-width: 34em;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--ink);
+}
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+
+/* check before you send */
+.review + .form-foot,
+.send-next + .form-foot {
+  margin-top: var(--s-5);
+}
+.review + .form-foot {
+  margin-top: 0;
+}
+.review-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.review-row dt {
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.review-value {
+  display: block;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.review-detail {
+  display: block;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+}
+
+/* the report check, in the margin */
+.check-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: 0 28px;
+  border-radius: 4px;
+  background: var(--wash-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+  text-align: center;
+}
+.report-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.report-check .aside-title {
+  margin: 0;
+}
+.sketch {
+  padding: 16px 18px 20px;
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sheet);
+  color: oklch(29.5% 0.008 155);
+  font-family: Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  animation: sheet-in 360ms var(--ease-out) both;
+}
+.sketch-title {
+  font-size: 12px;
+  font-weight: 700;
+}
+.sketch-place {
+  margin-top: 3px;
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.sketch-facts {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 4px 0;
+  margin-top: 10px;
+  font-size: 8.5px;
+  line-height: 1.35;
+}
+.sketch-facts dt {
+  color: oklch(51% 0.006 155);
+}
+.sketch-mark {
+  justify-self: start;
+  margin-left: -3px;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.sketch-mark.ok {
+  background: oklch(47.1% 0.084 168 / 0.1);
+  box-shadow: 0 0 0 1.5px var(--v);
+}
+.sketch-mark.bad {
+  background: oklch(52% 0.127 38.2 / 0.1);
+  box-shadow: 0 0 0 1.5px var(--rouge);
+}
+.sketch-section {
+  margin: 12px 0 6px;
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.sketch-line {
+  display: block;
+  height: 4px;
+  margin-bottom: 5px;
+  border-radius: 2px;
+  background: var(--wash-2);
+}
+.sketch-line.short {
+  width: 60%;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.findings li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-small);
+  color: var(--ink);
+  animation: rise var(--dur-enter) var(--ease-out) both;
+}
+.findings li:nth-child(2) {
+  animation-delay: 50ms;
+}
+.findings li:nth-child(3) {
+  animation-delay: 90ms;
+}
+.finding-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--rouge);
+  color: var(--paper);
+}
+.findings li[data-ok] .finding-icon {
+  background: var(--glaze);
+}
+.finding-icon .icon {
+  stroke-width: 2;
+}
+.warning {
+  padding: 12px 14px;
+  border-radius: var(--r-field);
+  background: var(--rouge-wash);
+  color: var(--rouge-ink);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  animation: rise var(--dur-enter) var(--ease-out) both;
+  animation-delay: 120ms;
+}
+.warning-title {
+  margin-bottom: 2px;
+  color: var(--rouge-title);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .path:hover:not(:has(input:checked)) {
+    background: var(--wash-hover);
+  }
+  .drop:hover:not([data-dragging]) {
+    border-color: var(--line-strong);
+    background: var(--wash);
+  }
+  .suggest:hover {
+    background: var(--v-pale);
+  }
+}
+
+@media (max-width: 1099px) {
+  /* under the form rather than beside it, the empty check needs no height of its own */
+  .check-empty {
+    min-height: 0;
+    padding: 20px 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .review-row dt {
+    grid-column: 1 / -1;
+  }
+  .file-row {
+    flex-wrap: wrap;
+  }
+}

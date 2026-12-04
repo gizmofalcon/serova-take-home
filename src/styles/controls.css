@@ -1,0 +1,438 @@
+/* Things to press and type into, and things that open over the page. Presses scale to 0.97 on a strong ease-out;
+   popovers grow from the button that opened them and leave quicker than they came; hovers only where there is a
+   real pointer. */
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-button);
+  background: var(--wash-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn.go {
+  background: var(--v);
+  box-shadow:
+    inset 0 0 0 1px oklch(31.6% 0.049 172 / 0.55),
+    inset 0 1px 0 oklch(100% 0 0 / 0.14);
+  color: var(--paper);
+}
+.btn.sm {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: var(--text-small);
+}
+.btn.done {
+  background: var(--v-wash);
+  box-shadow: none;
+  color: var(--v-ink);
+}
+.btn:disabled:not(.done) {
+  opacity: 0.6;
+}
+/* a quiet action in words, for things that shouldn't compete with the main button */
+.text-button {
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+/* "Sending": the mark's slices run in the button's own colour */
+.btn .reading-mark {
+  color: currentColor;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--body);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+.icon-button:active {
+  transform: scale(0.94);
+}
+
+/* ---------- pills and chips ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-chip);
+  background: var(--v-wash);
+  color: var(--v-ink);
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill.grey {
+  background: var(--wash-2);
+  color: var(--tab-text);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-chip);
+  background: var(--wash-2);
+  color: var(--ink);
+  font-size: var(--text-cap);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+.chip .num {
+  font-size: 11.5px;
+  color: var(--body);
+}
+.chip[aria-checked='true'] {
+  background: var(--v-deep);
+  color: var(--on-deep);
+}
+.chip[aria-checked='true'] .num {
+  color: var(--v-band);
+}
+.chip:active {
+  transform: scale(0.97);
+}
+
+/* ---------- fields ---------- */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-field);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: var(--text-body);
+  transition: box-shadow var(--dur-hover) var(--ease-out);
+}
+.field:focus,
+.field:focus-within {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.field::placeholder,
+.field input::placeholder {
+  color: var(--quiet);
+}
+.field[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--rouge);
+}
+.field[aria-invalid='true']:focus {
+  box-shadow:
+    inset 0 0 0 1.5px var(--rouge),
+    0 0 0 4px var(--rouge-wash);
+}
+.field.area {
+  display: block;
+  min-height: 88px;
+  padding: 10px 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.label-quiet {
+  margin-left: 6px;
+  color: var(--quiet);
+}
+.field-group {
+  margin-top: var(--s-5);
+}
+.problem {
+  margin-top: 6px;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--rouge-ink);
+}
+.notice {
+  margin-top: var(--s-3);
+  padding: 10px 12px;
+  border-radius: var(--r-field);
+  background: var(--wash);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+}
+.counter {
+  margin-top: 6px;
+  font: 12px var(--mono);
+  letter-spacing: 0;
+  color: var(--body);
+}
+
+/* ---------- things that open over the page ---------- */
+.popover {
+  position: absolute;
+  z-index: 30;
+  width: 320px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  transform-origin: var(--origin, top left);
+  transition:
+    opacity var(--dur-pop) var(--ease-out),
+    transform var(--dur-pop) var(--ease-out);
+}
+.popover[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+}
+@starting-style {
+  .popover[data-state='open'] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.questions-pop {
+  left: calc(100% + 14px);
+  top: -14px;
+  --origin: left top;
+}
+.reset-pop {
+  left: calc(100% + 14px);
+  bottom: -10px;
+  width: 280px;
+  --origin: left bottom;
+}
+/* a word with a plain definition behind it: the card is placed by Term.tsx, under the word or over it */
+.term {
+  border-radius: 3px;
+  text-decoration: underline dotted var(--line-strong);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+}
+.term[aria-expanded='true'] {
+  text-decoration-color: var(--v);
+}
+.term:focus-visible {
+  outline: 2px solid var(--v);
+  outline-offset: 2px;
+}
+.term-pop {
+  position: fixed;
+  padding: 12px 14px;
+  --origin: top center;
+}
+.term-pop[data-above] {
+  --origin: bottom center;
+}
+.term-pop .pop-title {
+  margin-bottom: 4px;
+}
+.pop-title {
+  margin-bottom: 8px;
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+.pop-text,
+.pop-empty {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--body);
+}
+.pop-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.question-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-small);
+  line-height: 20px;
+}
+.question-list li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.question-list .icon-button {
+  margin: -4px -6px -4px 0;
+}
+.add-question {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.add-question .field {
+  min-height: 30px;
+  font-size: var(--text-small);
+}
+
+/* a chart's tooltip */
+.tip {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: 232px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  color: var(--body);
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: none;
+  transform: translateY(-100%);
+  animation: fade 120ms var(--ease-out);
+}
+.tip[data-side='below'] {
+  transform: none;
+}
+.tip strong {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink);
+}
+.tip-quiet {
+  display: block;
+  margin-top: 3px;
+  color: var(--body);
+}
+.tip-quiet.mono {
+  font-size: 11.5px;
+}
+
+/* the toast */
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px 0 13px;
+  border-radius: 20px;
+  background: var(--ink);
+  box-shadow: var(--shadow-toast);
+  color: var(--toast-text);
+  font-size: var(--text-small);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+.toast .mark {
+  color: var(--v-signal);
+}
+.toast[data-state='closed'] {
+  opacity: 0;
+  transform: translateY(4px);
+  transition-duration: 160ms;
+}
+@starting-style {
+  .toast[data-state='open'] {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    background: var(--wash-hover);
+  }
+  .btn.go:hover:not(:disabled) {
+    background: var(--v-ink);
+  }
+  .btn.done:hover:not(:disabled) {
+    background: var(--v-wash);
+  }
+  .term:hover {
+    text-decoration-color: var(--v);
+  }
+  .text-button:hover {
+    color: var(--ink);
+  }
+  .icon-button:hover,
+  .chip:hover:not([aria-checked='true']) {
+    background: var(--wash-hover);
+    color: var(--ink);
+  }
+  .field:hover:not(:focus):not(:focus-within):not([aria-invalid='true']) {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+}
+
+@media (max-width: 1099px) {
+  .questions-pop,
+  .reset-pop {
+    left: auto;
+    right: 0;
+    top: calc(100% + 8px);
+    bottom: auto;
+    --origin: right top;
+  }
+}
+
+/* on a touch screen everything pressable is at least 44px tall, so a tired thumb finds it */
+@media (pointer: coarse) {
+  .btn,
+  .btn.sm,
+  .chip,
+  .offer,
+  .suggest,
+  .ask-button {
+    min-height: 44px;
+  }
+}

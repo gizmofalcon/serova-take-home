@@ -1,0 +1,763 @@
+/* The page: plain navigation on the left, the page's panels in the middle, and a margin beside them for small facts.
+   The page is the brand's cream; what the patient reads sits on white panels. Under 1100px the navigation becomes a
+   bar across the top and each margin follows its panel. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--nav-w) calc(var(--main-w) + var(--aside-gap) + var(--aside-w));
+  column-gap: var(--nav-gap);
+  justify-content: center;
+  min-height: 100dvh;
+}
+
+.skip {
+  position: fixed;
+  left: var(--s-4);
+  top: var(--s-4);
+  z-index: 60;
+  padding: 8px 12px;
+  border-radius: var(--r-button);
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+
+/* ---------- the navigation ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: var(--s-8) 0 var(--s-6);
+}
+.nav-brand {
+  align-self: flex-start;
+  margin-bottom: var(--s-7);
+  color: var(--slate);
+}
+.nav-pages {
+  display: flex;
+  flex-direction: column;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--body);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.nav-item[data-lit] {
+  color: var(--ink);
+}
+.nav-new {
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-radius: 3px;
+  background: var(--glaze);
+}
+.nav-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+.questions {
+  position: relative;
+  width: 100%;
+}
+.questions-button {
+  width: 100%;
+  text-align: left;
+}
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--v-wash);
+  color: var(--v-ink);
+  font: 12px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  animation: count-in 360ms var(--ease-out);
+}
+@keyframes count-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+.nav-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+}
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--glaze);
+}
+.reset {
+  position: relative;
+  margin-top: var(--s-3);
+}
+.reset-button {
+  font-size: var(--text-cap);
+  color: var(--body);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+/* ---------- the page ---------- */
+.page {
+  display: grid;
+  grid-template-columns: var(--main-w) var(--aside-w);
+  column-gap: var(--aside-gap);
+  align-content: start;
+  min-height: 100dvh;
+  padding-bottom: var(--s-9);
+  outline: none;
+  /* a page arrives by fading in where it will stay: nothing slides, nothing is pushed */
+  animation: fade var(--dur-enter) var(--ease-out) both;
+}
+.page-head {
+  grid-column: 1;
+  padding: var(--s-8) 4px 0;
+}
+.page-head .lead {
+  max-width: 34em;
+  color: var(--ink);
+}
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--s-3);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--body);
+}
+.page-meta > span + span::before {
+  content: '·';
+  content: '·' / '';
+  margin: 0 8px;
+  color: var(--faint);
+}
+.crumb {
+  margin-bottom: var(--s-3);
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.crumb a {
+  text-underline-offset: 3px;
+}
+.crumb-sep {
+  margin: 0 8px;
+  color: var(--faint);
+}
+
+/* a section: a quiet label, its content on a white panel, and its margin beside the panel */
+.section {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;
+  padding-top: var(--s-7);
+  scroll-margin-top: var(--s-5);
+}
+.page-head + .section {
+  padding-top: var(--s-6);
+}
+.section-label {
+  grid-column: 1;
+  margin: 0 0 var(--s-3) 4px;
+  font-size: var(--text-small);
+  font-weight: 400;
+  color: var(--body);
+}
+.panel {
+  grid-column: 1;
+  min-width: 0;
+  padding: var(--pad);
+  border-radius: var(--r-panel);
+  background: var(--paper);
+  box-shadow: var(--shadow-panel);
+  transition:
+    box-shadow 400ms var(--ease-out),
+    background-color 400ms var(--ease-out);
+}
+.panel[data-tone='task'] {
+  background: oklch(98.3% 0.012 162);
+}
+/* lit while one of Serova's answers is about it */
+.section[data-spotlight] .panel {
+  box-shadow:
+    0 0 0 1.5px var(--v),
+    0 0 0 6px var(--v-wash);
+}
+.section-aside {
+  grid-column: 2;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding-top: 8px;
+  /* beside a tall panel, the margin stays in view while you read it */
+  position: sticky;
+  top: var(--s-5);
+}
+.section-label ~ .panel,
+.section-label ~ .section-aside {
+  grid-row: 2;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.result-title {
+  font: 400 var(--text-title) / var(--lh-title) var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.panel > .small {
+  margin-top: 4px;
+}
+.panel > .link {
+  margin-top: var(--s-5);
+}
+
+/* ---------- Today: what happens next ---------- */
+.next {
+  display: flex;
+  flex-direction: column;
+}
+.next-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: var(--s-4);
+  padding-bottom: var(--s-6);
+}
+.next-step:last-child {
+  padding-bottom: 0;
+}
+/* the thread joining the steps */
+.next-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15.5px;
+  top: 38px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--rule);
+}
+.next-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--body);
+  font: 13px/1 var(--sans);
+}
+.next-step[data-state='todo'] .next-marker {
+  background: var(--v);
+  box-shadow: none;
+  color: var(--paper);
+}
+.next-step[data-state='done'] .next-marker {
+  background: var(--glaze);
+  box-shadow: none;
+  color: var(--paper);
+}
+.next-step[data-state='done'] .next-marker .icon {
+  stroke-width: 2;
+}
+.next-body {
+  min-width: 0;
+  padding-top: 4px;
+}
+.next-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+}
+.when-sep {
+  margin: 0 6px;
+  color: var(--faint);
+}
+.next-when .pill {
+  margin-left: 10px;
+}
+.next-title {
+  margin-top: 2px;
+  font: 400 var(--text-title) / var(--lh-title) var(--serif);
+  letter-spacing: -0.02em;
+}
+.next-text {
+  margin-top: 4px;
+  max-width: 34em;
+  color: var(--body);
+}
+.next-body > .link {
+  margin-top: var(--s-3);
+}
+.next-questions {
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border-radius: 12px;
+  background: var(--wash);
+}
+.next-subtitle {
+  margin-bottom: var(--s-2);
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+
+/* ---------- Today: the new results ---------- */
+.said {
+  padding: 0 0 var(--s-5);
+  border-bottom: 1px solid var(--rule);
+}
+.said blockquote {
+  font: 400 var(--text-title) / var(--lh-title) var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.said figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--s-4);
+  margin-top: 6px;
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+
+/* ---------- Today: the treatment so far ---------- */
+.journey-head {
+  margin-bottom: var(--s-3);
+}
+.journey-head .small {
+  margin-top: 4px;
+}
+.results-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6);
+  margin-top: var(--s-5);
+}
+.results-two .result-title {
+  margin-top: 2px;
+  font-size: 20px;
+  line-height: 27px;
+}
+.results-two .small {
+  margin-top: 2px;
+}
+
+/* ---------- margin pieces ---------- */
+.aside-block {
+  display: flex;
+  flex-direction: column;
+}
+.aside-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: var(--text-small);
+  font-weight: 400;
+  color: var(--ink);
+}
+.aside-title .mark {
+  color: var(--v);
+}
+.aside-text {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--body);
+  text-wrap: pretty;
+}
+.aside-quote {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--ink);
+}
+.ask-about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ask-about .aside-title {
+  margin-bottom: 2px;
+}
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 5px 0;
+  font-size: var(--text-small);
+  color: var(--body);
+}
+.facts dt {
+  flex: none;
+}
+.facts dd {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.facts .strong {
+  color: var(--ink);
+}
+.key {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--key, var(--v-deep));
+}
+/* the record's updates, newest first: a date, the request's live status, and the update */
+.updates ul {
+  border-top: 1px solid var(--cream-3);
+}
+.update {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px var(--s-2);
+  padding: 9px 0 10px;
+  border-bottom: 1px solid var(--cream-3);
+}
+.update-date {
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+}
+/* on the cream page a pale pill would vanish, so these sit on white */
+.update .pill {
+  height: 20px;
+  padding: 0 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-chip);
+  font-size: 12px;
+}
+.update-title {
+  grid-column: 1 / -1;
+  font-size: var(--text-small);
+  line-height: 19px;
+  color: var(--ink);
+}
+a.update-title {
+  justify-self: start;
+  color: var(--v-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--v-band);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+}
+.treatment-facts {
+  margin-top: -5px;
+}
+.treatment-facts .link {
+  gap: 4px;
+}
+.done-log ul {
+  border-top: 1px solid var(--cream-3);
+}
+.done-log li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cream-3);
+  font-size: var(--text-small);
+  line-height: 19px;
+  color: var(--ink);
+  animation: fade var(--dur-enter) var(--ease-out) both;
+}
+
+/* ---------- lists with hairlines between ---------- */
+.list {
+  margin: -8px 0;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  min-height: 64px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+.list-row:first-child {
+  border-top: 0;
+}
+.list-date {
+  flex: none;
+  width: 104px;
+  font-size: var(--text-small);
+  color: var(--body);
+}
+.list-main {
+  flex: 1;
+  min-width: 0;
+}
+.list-name {
+  color: var(--ink);
+}
+.list-detail {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--body);
+}
+.list-detail.ink {
+  margin-top: 4px;
+  color: var(--ink);
+}
+.note-links {
+  gap: var(--s-2) var(--s-5);
+}
+.list-end {
+  flex: none;
+}
+.letter {
+  max-width: 34em;
+  margin: var(--s-3) 0;
+  font: 400 18px/30px var(--serif);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* ---------- after sending ---------- */
+.sent-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--s-3);
+  font-size: var(--text-cap);
+  color: var(--v-ink);
+}
+.ok-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--glaze);
+  color: var(--paper);
+}
+.ok-dot .icon {
+  stroke-width: 2;
+}
+.steps {
+  margin: -8px 0 0;
+}
+.step {
+  display: grid;
+  grid-template-columns: 40px 140px minmax(0, 1fr);
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.step:first-child {
+  border-top: 0;
+}
+.step-n {
+  font: 12.5px var(--sans);
+  color: var(--quiet);
+}
+.step-when {
+  font-size: var(--text-small);
+  color: var(--body);
+}
+.step-what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink);
+}
+.sent-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 var(--s-3);
+}
+.sent-summary .facts {
+  margin-top: var(--s-2);
+}
+
+/* ---------- loading and failing ---------- */
+.page-loading {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--s-7) 4px;
+  color: var(--body);
+}
+.page-loading .mark {
+  color: var(--v);
+}
+.load-failed {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-6) 4px;
+  color: var(--body);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover,
+  .reset-button:hover {
+    color: var(--ink);
+  }
+  .crumb a:hover {
+    text-decoration: underline;
+  }
+  a.update-title:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- narrower: the navigation becomes a bar, the margin follows its panel ---------- */
+@media (max-width: 1099px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav {
+    position: relative;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand ask'
+      'pages pages'
+      'questions questions'
+      'foot foot';
+    gap: var(--s-3) var(--s-4);
+    padding: var(--s-4) var(--inset) var(--s-4);
+    border-bottom: 1px solid var(--cream-3);
+  }
+  .nav-brand {
+    grid-area: brand;
+    align-self: center;
+    margin: 0;
+  }
+  .nav-pages {
+    grid-area: pages;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+  .nav-item {
+    flex: none;
+  }
+  .nav-tools {
+    display: contents;
+  }
+  .questions {
+    grid-area: questions;
+  }
+  .ask-button {
+    grid-area: ask;
+    align-self: center;
+  }
+  .nav-foot {
+    grid-area: foot;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--s-4);
+  }
+  .reset {
+    margin: 0 0 0 auto;
+  }
+  .page {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding-inline: var(--s-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-head {
+    padding-top: var(--s-7);
+  }
+  .section-aside,
+  .section-label ~ .section-aside {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    padding: var(--s-4) 4px 0;
+  }
+  .section-aside > * {
+    max-width: 440px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* on a phone the facts under a title stack, rather than a dot starting a line */
+  .page-meta {
+    flex-direction: column;
+  }
+  .page-meta > span + span::before {
+    content: none;
+  }
+  :root {
+    --inset: 16px;
+    --pad: 20px;
+    --text-display: 28px;
+    --lh-display: 35px;
+    --s-8: 48px;
+  }
+  .results-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .list-row {
+    flex-wrap: wrap;
+    gap: 4px var(--s-4);
+  }
+  .list-date {
+    width: 100%;
+  }
+  .step {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .step-what {
+    grid-column: 2;
+  }
+}

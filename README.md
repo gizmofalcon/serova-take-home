@@ -1,0 +1,181 @@
+# Serova, the patient portal
+
+A portal for a patient on a personalized cancer vaccine. It shows where their care stands and what changed, and lets them explore their tumor's molecular profile. It also lets them answer their care team's request for a scan report: they can upload it, or ask Serova to get it.
+
+The case is the take-home's synthetic one: Gordon Freeman, 46, osteosarcoma, as of 30 October 2026. Every number on screen comes from the take-home's files (`src/data/case.json`, and `public/data` for the gene table and the cell atlas), and nothing is typed in by hand.
+
+It's written for the person opening it after a message that says "new results": anxious before the page loads, likely to read numbers before words, maybe tired, maybe reading with family at night. So every page answers, in order: is anything wrong or urgent, who is looking at this and when, what do I need to do, and then the details, at their own pace.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5180
+npm test           # 48 tests of the rules, the report reader, the assistant, the gene ranks and the definitions
+npm run build      # a static site in dist/, which works from any folder or host
+```
+
+Node 20 or newer.
+
+## Try both paths, and reset
+
+The portal keeps what you do in this browser: the draft, your questions, what you sent. To start over, use any of these:
+
+- **Reset demo**, at the foot of the navigation (asks first).
+- Open the site with `?reset` added: `http://localhost:5180/?reset`.
+- Clear the site's data in the browser: the `serova.portal.v1` key in localStorage, and the `serova` IndexedDB database, which holds a draft's report file.
+
+A draft can also be thrown away on its own, with **Discard draft** under the form.
+
+**Upload path.** On Today, press **Upload the report**. Report files to try are in `public/samples`:
+
+1. Pick `unsupported.txt`. It's refused, with the reason.
+2. Pick `earlier-report.pdf`. Serova reads the report's header and flags it as the 18 August report.
+3. Press **Replace** and pick `scan-report.pdf`. It matches the 27 October scan.
+4. Add a note, then reload the page. The draft comes back, file included.
+5. Press **Check and send**, then **Send to Dr. Kleiner**. Today now shows **Awaiting review**.
+
+**Help path.** Reset first. Then either press **Ask us to get it**, or ask Serova "Can you get the report from the hospital?" and press **Fill in the request**.
+
+1. Add a phone number or email for the hospital.
+2. Press **Check and send**, then **Send to the Serova team**.
+3. Today now shows **Help requested**.
+
+To ask Serova things, use **Ask Serova** in the navigation, or the questions beside the results. Its panel slides in beside the page and the page stays where it is. Try:
+
+- "Is 126 worse than before?", then add it to your questions for 5 Nov.
+- "Why did NF1 go down?"
+- "Show me my T cells"
+- "Is the vaccine working?"
+
+## What's in it
+
+- **Today**:
+  - A greeting, then the care team's voice: the results are in, who reviews them and when, and how much is asked of you ("just one thing", or once it's sent, nothing more).
+  - **What happens next**, in order, each with how far away it is ("in 4 days"):
+    1. Your scan report, the one thing to do, with why it's needed. If you've started, the button reads **Continue your response**. Once it's sent, it shows **Awaiting review** or **Help requested** with the next step as the request's rules word it.
+    2. The case review, with your questions for it. People forget what they meant to ask, so the list is right there.
+    3. The next doses, planned and to be confirmed by your treating team.
+  - **Updates** beside it, newest first: the request (with its live status), the October results (marked new until you've opened them) and Dose 6.
+  - **Your new results**, led by Dr. Kleiner's own words ("Neither test alone tells us how the cancer is responding"), signed with the role and date, with the full note a click away. Then each result in words ("Higher than in September") before its number. There's a small tumor DNA chart and a rose of the immune response to all eight targets; pick a test date and the rose eases to it.
+  - **Your treatment so far**: "6 of your 8 doses given", then one line through the year with the steps that made the vaccine, the doses and today. Beside it: on treatment, the diagnosis and the vaccine's eight targets.
+- **Results**:
+  - Tumor DNA in blood. Each value is written where it sits. The range the test can't measure is a pale band. Results too low to measure are open circles in that band, and the line breaks there, because below detection isn't zero.
+  - Eight small charts of the immune response, on one scale. Moving across any of them shows the same test date in all eight.
+- **Your profile**:
+  - Gene activity: the eight target genes across the seven RNA samples, as dots sized by how the gene ranks among all 74,628 genes measured in that sample. Any gene can be looked up. Picking one shows where it sits in each sample, with the genes not found there hatched.
+  - The cell map: 28,490 cells in five families. Pick a family or a sample to light it. Hover a dot for its label.
+- **The request**: why the report is needed, who asked, when it's due and when it's reviewed, in the request's own words, with the two ways to answer it described. Then write, check, send. The draft is saved as you type, and switching paths keeps the text of both. The check page says what happens once it's sent, before the button. Only the chosen path is sent, and only once, even from a second tab.
+- **Scans** and **Care team**. The latest scan says its findings aren't available yet, before and after sending. Care team says what each person does, where the record says, and has Dr. Kleiner's full note with links to the results it mentions.
+- **Plain words.** The terms a patient meets (ppm, too low to measure, T cells, targets, RNA sequencing, sample, enriched) have a dotted underline. A press, or a moment's hover, opens a two-line definition written from the primer (`src/data/terms.ts`).
+
+## How it's built
+
+React 19, TypeScript and Vite. The only runtime dependencies are React and React DOM: no router, no chart library, no state library. Plain CSS with OKLCH variables.
+
+```
+src/
+  data/        the case files: types, loaders, and readings of them (genes.ts ranks genes, cells.ts folds cell types into families)
+  state/       request.ts: the request rules as pure functions. portal.ts: the one store (questions, draft, what was sent) and its actions
+  assistant/   answer.ts: what Serova says, where, and what to ask next. Panel draws it; AskBox opens it
+  charts/      one file per drawing: Journey, Rose, BloodChart, ImmuneMultiples, GeneGrid, GeneRanks, GeneLookup, CellMap
+  pages/       Today, Results, Profile, Scans, CareTeam, and request/ (Compose, ReportCheck, Review, Sent)
+  components/  the shell, navigation, section, popover, tooltip, toast, logo and icons
+  lib/         dates, numbers, the hash router, the store, motion, the PDF reader, the file keeper
+  styles/      tokens.css (every colour, size and curve), then base, layout, controls, charts, assistant, request
+tests/         request rules, the PDF reader, the assistant, gene ranks and gaps
+```
+
+Each file opens with a comment saying what it's for. Components never hold raw colours. They use the tokens, and SVG gets its colours through classes.
+
+## Decisions
+
+**Layout.** Calm before clever:
+
+- plain navigation on the left;
+- the page in the brand's cream, with what the patient reads on white panels, each under a quiet label;
+- a margin beside the panels for small facts and questions to ask.
+
+Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is in Helvetica Neue, numbers included, with tabular figures. Viridian is the one accent, and the one task gets a soft green panel rather than an alarm colour. A muted red is kept for a wrong file.
+
+**Charts that are calm and say only what's measured.**
+
+- *Values written in.* They're written on the charts, so there's no axis to decode.
+- *Gaps are gaps.* A test that wasn't done breaks a line, or is hatched, and is labelled "not measured". A measured zero is an open dot.
+- *One scale.* The immune charts share a scale so they can be compared.
+- *Dot sizes.* The gene grid ranks each gene against every gene measured in the same sample, so samples with different preparation stay comparable. "More active than 93% of the 74,628 genes measured there" is a sentence a patient can read. The dot sizes use a log scale over the top 20%, because that's where every target sits.
+- *Cell families.* The cell map folds the 20 supplied labels into five families a patient can hold in mind, and says what the map isn't: a picture of the tumor.
+
+**Written for someone worried.**
+
+- *Say how much is asked.* Today's first lines say who is looking at the results, when, and that one thing is needed (or, once sent, nothing more). Every date says how far away it is.
+- *Words before numbers.* Each result leads with the care team's words or a plain line, then the value. Definitions are a press away rather than a paragraph in the way.
+- *Never leave them wondering.* The request says why it's asked. Sending takes a visible moment, then the thank-you, the status and the next step as the rules word it. Today, the updates and Scans all show the same status.
+- *Always a way back.* A draft can be continued from Today, or discarded after a confirmation.
+- *What's not known is said.* The latest scan's findings aren't available yet, and the page says so.
+
+**Serova's assistant.**
+
+- *Beside the page, never instead of it.* Its panel slides in over the right and the page stays where it is. It lights the panel it's talking about (and, on a chart, the result or target), and when the answer lives on another page it offers "Show me" rather than moving you.
+- *A moment to read.* It shows its mark scanning for under half a second, then the answer arrives a sentence at a time, in the serif the care team writes in.
+- *What to ask next.* One or two follow-up questions under each answer; it isn't an open-ended chat.
+- *Short and sourced.* Each answer echoes the question, gives two or three sentences from the record, and names its source.
+- *No judgements.* It never says what a result means for the patient's health. Those questions go to the care team, with an offer to add them to the questions for the case review.
+- *Acts only on a press.* It acts only through a button that names the action. Even "get the report for me" fills in the help path for the patient to check and send.
+- *Scripted, with a seam.* The answers are written, not generated: `topicOf()` matches a question to a topic, and `answer()` builds the reply from `case.json`. A language model could replace `topicOf()` and keep the guardrails.
+
+**The report check.**
+
+- *What it reads.* Serova reads only the lines a report states about itself (patient, scan, date), with a small PDF reader in `lib/pdf.ts`, and compares them with the request.
+- *Never blocks.* It never reads findings and never blocks sending, since a reading could be wrong and the care team checks every report.
+- *Images.* For a JPG or PNG it says it can't read photos and asks the patient to check.
+
+**Keeping the draft.**
+
+- *Text.* It goes to `localStorage` on every change, and "Draft saved" shows only when that worked.
+- *The file.* Its bytes go to IndexedDB, so a reload can honestly bring it back. If the browser didn't keep them, the form says so and asks for the file again.
+- *After sending.* File details are kept, and the bytes are deleted.
+
+**Today is the record's date.** "Today" is the record's `as_of` (Fri 30 Oct 2026), never the viewer's calendar. The send time uses the viewer's clock.
+
+**Nothing jumps.** The case is part of the app, so the first frame is the real page with no splash. The profile's large files load in the background from the moment the portal opens; if they aren't in yet, the profile waits as a whole and appears in one piece. Serova's panel lies over the page instead of pushing it, and a page fades in where it stays.
+
+**Motion.** It follows Emil Kowalski's rules:
+
+- *Curves.* A strong ease-out for arrivals and presses. Ease-in-out for things moving on screen, like the rose, the rank markers and the cell map crossfade.
+- *Presses* scale to 0.97.
+- *Popovers* grow from their button and leave faster than they came, with `@starting-style` for entrances.
+- *Pages* fade in where they stay; nothing slides into place.
+- *Serova's panel* slides in on the drawer curve and leaves faster, and its answer arrives a sentence at a time behind a little blur.
+- *Hover* effects apply only with a real pointer.
+- *Reduced motion* keeps only opacity.
+
+The curves and durations are variables in `tokens.css`. JavaScript uses the same curve, from `lib/motion.ts`, for the one tween CSS can't do.
+
+**Accessibility.**
+
+- Every chart has a hidden data table.
+- The dots and dates can be reached by keyboard, and the date picker is a radio group with arrow keys.
+- Each defined term is read with its definition, so nothing has to open for a screen reader. After sending, focus moves to the thank-you.
+- On touch screens, buttons and chips are at least 44px tall.
+- Body text meets 4.5:1 contrast.
+- Focus is always visible, including on a field with an error.
+- Dates never break across lines.
+
+## Tradeoffs
+
+- **The assistant matches words, not meaning.** A question it doesn't recognise gets an honest fallback with the offer to add it for the case review. A model would understand more, at the cost of guardrails that have to be tested.
+- **The gene table is 6 MB of JSON.** It loads only on Your profile and is ranked in the browser (about 100 ms). A real portal would serve the eight target rows and the ranks from an API.
+- **On a phone, the year line and the gene grid scroll sideways** rather than being redrawn for a narrow screen.
+- **Nothing is sent anywhere.** Sending changes only this browser's copy, as the rules ask: the request's status and response change, and nothing else in the record does.
+
+## Next steps
+
+- A vertical year line and a narrower gene grid for phones.
+- A dark theme: the tokens are ready for one.
+- A model behind `topicOf()`, with tests of its answers against the same rules (sourced, short, never judging).
+- Messages from the care team, so "contact you if anything else is needed" has somewhere to land.
+
+## Deploy
+
+`npm run build` writes a static site to `dist/`. Its paths are relative, and the pages live in the URL's hash, so it works from any static host or subfolder (Netlify, Vercel, GitHub Pages, S3) with no server configuration.

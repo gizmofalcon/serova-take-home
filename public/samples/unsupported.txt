@@ -1,0 +1,1 @@
+Synthetic unsupported file for testing file validation.

@@ -1,0 +1,287 @@
+/* Serova's panel: it slides in over the right side when asked, on the drawer curve, and leaves faster than it came.
+   The page underneath stays exactly where it was. An answer arrives a sentence at a time. */
+.ask-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-panel);
+  color: var(--ink);
+  font-size: var(--text-small);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out);
+}
+.ask-button .mark {
+  color: var(--v);
+}
+.ask-button:active {
+  transform: scale(0.97);
+}
+.ask-button[aria-expanded='true'] {
+  box-shadow:
+    0 0 0 1.5px var(--v),
+    0 0 0 5px var(--v-wash);
+}
+
+.assistant {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: var(--sheet-w);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sheet);
+  transition:
+    transform var(--dur-sheet) var(--ease-drawer),
+    opacity var(--dur-sheet) var(--ease-drawer);
+}
+.assistant[data-state='closed'] {
+  opacity: 0;
+  transform: translateX(24px);
+  pointer-events: none;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+@starting-style {
+  .assistant[data-state='open'] {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+.assistant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 8px 22px;
+}
+.assistant-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 400 19px/1 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--slate);
+}
+.assistant-name .mark {
+  color: var(--v);
+}
+.assistant-body {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 10px 22px 20px;
+}
+.assistant-intro {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--body);
+}
+
+/* reading: the question, and the mark's slices running like a scanner */
+.reading-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: var(--text-small);
+  color: var(--body);
+}
+.reading-mark {
+  color: var(--v);
+}
+.reading-mark path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scan 900ms var(--ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes scan {
+  from {
+    transform: scaleX(0.55);
+    opacity: 0.45;
+  }
+}
+
+/* the answer */
+.answer-q {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--body);
+}
+.answer-body {
+  margin-top: 10px;
+  font: 400 19px/30px var(--serif);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.answer-body span,
+.answer-source,
+.answer-actions,
+.offers {
+  animation: arrive 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 140ms);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.answer-source {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.answer-source .mark {
+  color: var(--v);
+}
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.answer-actions:empty {
+  display: none;
+}
+
+/* questions to ask: inside the panel and beside the results */
+.offers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.assistant-intro + .offers {
+  margin-top: 18px;
+  padding-top: 0;
+  border-top: 0;
+}
+.offers-label {
+  font-size: var(--text-cap);
+  color: var(--body);
+}
+.offer {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: var(--v-wash);
+  color: var(--v-ink);
+  font-size: var(--text-small);
+  line-height: 19px;
+  text-align: left;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+.offer .mark {
+  flex: none;
+  color: var(--v);
+}
+.offer:active {
+  transform: scale(0.97);
+}
+
+/* asking */
+.assistant-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 16px;
+  background: var(--wash);
+  transition: box-shadow var(--dur-hover) var(--ease-out);
+}
+.assistant-ask:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px var(--v),
+    0 0 0 4px var(--v-wash);
+}
+.assistant-ask textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 120px;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: 22px;
+  resize: none;
+  field-sizing: content;
+}
+.assistant-ask textarea::placeholder {
+  color: var(--body);
+}
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--v);
+  color: var(--paper);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+.send:disabled {
+  opacity: 0.35;
+}
+.send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .offer:hover {
+    background: var(--v-pale);
+  }
+  .ask-button:hover:not([aria-expanded='true']) {
+    box-shadow:
+      0 0 0 1px oklch(40% 0.03 90 / 0.14),
+      0 1px 2px oklch(40% 0.03 90 / 0.06);
+  }
+}
+
+/* on narrow screens the panel rises from the bottom instead */
+@media (max-width: 760px) {
+  .assistant {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 78dvh;
+  }
+  .assistant[data-state='closed'] {
+    transform: translateY(24px);
+  }
+  @starting-style {
+    .assistant[data-state='open'] {
+      transform: translateY(40px);
+    }
+  }
+}

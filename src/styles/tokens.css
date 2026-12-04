@@ -1,0 +1,138 @@
+/* Serova's design tokens. Every colour is OKLCH: the brand's cream for the page and white for what sits on it, a
+   green-grey ink, viridian (from the Gamblin paint references) as the one accent, the logo's slate, and a muted red
+   kept for a wrong file. Components use these names, never raw values: change a token here and the portal follows. */
+:root {
+  color-scheme: light;
+
+  /* ink and paper. Text that must be read uses --ink or --body (5.1:1 on paper); --quiet is for large or incidental
+     text, --faint for marks that aren't text at all. */
+  --page: oklch(96.8% 0.007 95);
+  --paper: oklch(100% 0 0);
+  --ink: oklch(23.7% 0.015 166.2);
+  --body: oklch(53.5% 0.014 164.4);
+  --quiet: oklch(63.1% 0.012 167.6);
+  --faint: oklch(70.2% 0.010 161.2);
+  --tab-text: oklch(48% 0.014 165);
+
+  /* surfaces, in the scheme's own steps, so a hover is one step darker rather than a white or black veil. The warm
+     ones sit on the cream page; the cool ones inside white panels. */
+  --cream-2: oklch(94.6% 0.009 92);
+  --cream-3: oklch(92.4% 0.011 90);
+  --wash-3: oklch(98.7% 0.002 145.6);
+  --wash: oklch(96.6% 0.003 128.5);
+  --wash-2: oklch(94.7% 0.003 145.5);
+  --wash-hover: oklch(92.6% 0.004 150);
+
+  /* lines */
+  --grid: oklch(95.5% 0.004 157.2);
+  --rule: oklch(92.8% 0.004 157.2);
+  --dotted: oklch(92% 0.007 160.1);
+  --line-2: oklch(90.9% 0.006 153.8);
+  --line: oklch(89.6% 0.007 160.1);
+  --tick: oklch(88.6% 0.008 164.9);
+  --dash: oklch(85.1% 0.009 161.3);
+  --hatch: oklch(84.8% 0.009 161.3);
+  --line-strong: oklch(80.3% 0.010 164.8);
+
+  /* viridian, the one accent: deep for ink, middle for marks and the main button, pale for fills */
+  --v-deep: oklch(31.6% 0.049 172);
+  --v-ink: oklch(40.1% 0.070 168.5);
+  --v: oklch(47.1% 0.084 168);
+  --glaze: oklch(52.9% 0.126 154.6);
+  --v-signal: oklch(75.1% 0.127 161.7);
+  --v-band: oklch(80.3% 0.058 164.2);
+  --v-rose: oklch(82.9% 0.051 165.3);
+  --v-pale: oklch(90.3% 0.028 164.3);
+  --v-area: oklch(93.1% 0.022 163);
+  --v-wash: oklch(95.9% 0.012 162);
+  --v-mist: oklch(96.2% 0.008 157.1);
+  --on-deep: oklch(92.7% 0.019 162.9);
+
+  /* the logo's slate, and the muted red that only a wrong file gets */
+  --slate: oklch(34.4% 0.040 230.3);
+  --rouge: oklch(52% 0.127 38.2);
+  --rouge-ink: oklch(41.7% 0.103 36.7);
+  --rouge-title: oklch(37.5% 0.098 36.3);
+  --rouge-wash: oklch(95.1% 0.015 48.6);
+
+  /* the cell map's five families, quiet enough to sit together */
+  --fam-1: var(--v);
+  --fam-2: oklch(73.8% 0.062 164.2);
+  --fam-3: oklch(76% 0.036 238.8);
+  --fam-4: oklch(75% 0.084 78.7);
+  --fam-5: oklch(74.9% 0.052 304.6);
+  --other-gene: oklch(66.5% 0.012 167.6);
+
+  /* the toast, on ink */
+  --toast-text: oklch(96.4% 0.004 157.2);
+
+  /* depth: a hairline ring and one soft shadow, both in ink */
+  --shadow-panel: 0 0 0 1px oklch(40% 0.03 90 / 0.07), 0 1px 2px oklch(40% 0.03 90 / 0.05);
+  --shadow-sheet: 0 0 0 1px oklch(23.7% 0.015 166.2 / 0.07), 0 24px 48px -20px oklch(23.7% 0.015 166.2 / 0.25);
+  --shadow-pop: 0 0 0 1px oklch(23.7% 0.015 166.2 / 0.1), 0 12px 32px -10px oklch(23.7% 0.015 166.2 / 0.22);
+  --shadow-chip: 0 0 0 1px oklch(23.7% 0.015 166.2 / 0.08), 0 1px 2px oklch(23.7% 0.015 166.2 / 0.06);
+  --shadow-sheet: 0 0 0 1px oklch(23.7% 0.015 166.2 / 0.12), 0 8px 22px -12px oklch(23.7% 0.015 166.2 / 0.3);
+  --shadow-toast: 0 10px 28px -10px oklch(0% 0 0 / 0.4);
+  --focus-ring: inset 0 0 0 1.5px var(--v), 0 0 0 4px var(--v-wash);
+
+  /* type: a serif for what a page says, a sans with air in it for the rest, mono for counted things */
+  --serif: 'Iowan Old Style', 'Iowan Old Style BT', Charter, 'Bitstream Charter', Georgia, serif;
+  --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --text-display: 34px;
+  --lh-display: 42px;
+  --text-title: 22px;
+  --lh-title: 30px;
+  --text-figure: 26px;
+  --text-lead: 18px;
+  --lh-lead: 29px;
+  --text-body: 15.5px;
+  --lh-body: 25px;
+  --text-small: 14px;
+  --lh-small: 21px;
+  --text-cap: 13px;
+  --lh-cap: 19px;
+  --text-mono: 12px;
+  --track: 0.015em;
+
+  /* space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 120px;
+
+  /* shape */
+  --r-button: 7px;
+  --r-field: 8px;
+  --r-card: 10px;
+  --r-panel: 18px;
+  --r-chip: 999px;
+
+  /* layout (after sfcompute.com): navigation, then the main column between two hairlines, then the margin */
+  --nav-w: 208px;
+  --nav-gap: 28px;
+  --main-w: clamp(560px, 100vw - 640px, 740px);
+  --inset: 32px;
+  --pad: 32px;
+  --sheet-w: 340px;
+  --aside-gap: 28px;
+  --aside-w: 248px;
+
+  /* motion, after Emil Kowalski: a strong ease-out for arrivals and presses, ease-in-out for things moving on screen,
+     nothing slower than it needs to be, exits faster than entrances */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-hover: 150ms;
+  --dur-pop: 180ms;
+  --dur-exit: 140ms;
+  --dur-enter: 280ms;
+  --dur-move: 420ms;
+  --dur-sheet: 320ms;
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}

@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "as_of": "2026-10-30",
+  "patient": {
+    "id": "DEMO-1042",
+    "name": "Gordon Freeman",
+    "age": 46,
+    "diagnosis": "Osteosarcoma",
+    "location": "London, UK"
+  },
+  "vaccine": {
+    "id": "VX-1042-01",
+    "name": "Gordon's personalized vaccine",
+    "status": "on_treatment",
+    "target_count": 8,
+    "first_dose_date": "2026-06-12"
+  },
+  "clinical_update": {
+    "date": "2026-10-29",
+    "author": "Dr. Isaac Kleiner",
+    "role": "Serova clinical team",
+    "headline": "New results available; latest scan report requested",
+    "body": "The latest blood result is higher than the September result, after two results below the test's detection limit. The immune tests show different responses across the vaccine targets. Neither test alone tells us how the cancer is responding. We will review these results alongside your latest scan report and your treating team's assessment. Please send the report or ask us to help obtain it. Your next planned dose remains on the calendar; your treating team will confirm it."
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "label": "Case opened",
+      "date": "2026-01-19",
+      "status": "completed"
+    },
+    {
+      "id": "M2",
+      "label": "Sequencing received",
+      "date": "2026-02-13",
+      "status": "completed"
+    },
+    {
+      "id": "M3",
+      "label": "Vaccine design completed",
+      "date": "2026-03-02",
+      "status": "completed"
+    },
+    {
+      "id": "M4",
+      "label": "Manufacturing completed",
+      "date": "2026-05-22",
+      "status": "completed"
+    },
+    {
+      "id": "M5",
+      "label": "First dose given",
+      "date": "2026-06-12",
+      "status": "completed"
+    },
+    {
+      "id": "M6",
+      "label": "Next case review",
+      "date": "2026-11-05",
+      "status": "planned"
+    }
+  ],
+  "doses": [
+    {
+      "id": "D1",
+      "number": 1,
+      "date": "2026-06-12",
+      "status": "given"
+    },
+    {
+      "id": "D2",
+      "number": 2,
+      "date": "2026-06-26",
+      "status": "given"
+    },
+    {
+      "id": "D3",
+      "number": 3,
+      "date": "2026-07-10",
+      "status": "given"
+    },
+    {
+      "id": "D4",
+      "number": 4,
+      "date": "2026-07-24",
+      "status": "given"
+    },
+    {
+      "id": "D5",
+      "number": 5,
+      "date": "2026-08-21",
+      "status": "given"
+    },
+    {
+      "id": "D6",
+      "number": 6,
+      "date": "2026-09-18",
+      "status": "given"
+    },
+    {
+      "id": "D7",
+      "number": 7,
+      "date": "2026-11-06",
+      "status": "planned"
+    },
+    {
+      "id": "D8",
+      "number": 8,
+      "date": "2026-12-04",
+      "status": "planned"
+    }
+  ],
+  "blood_monitoring": {
+    "label": "Tumor DNA in blood",
+    "unit": "ppm",
+    "detection_limit": 50,
+    "results": [
+      {
+        "date": "2026-05-29",
+        "status": "detected",
+        "value": 680
+      },
+      {
+        "date": "2026-06-26",
+        "status": "detected",
+        "value": 410
+      },
+      {
+        "date": "2026-07-24",
+        "status": "detected",
+        "value": 160
+      },
+      {
+        "date": "2026-08-21",
+        "status": "below_detection",
+        "value": null
+      },
+      {
+        "date": "2026-09-04",
+        "status": "below_detection",
+        "value": null
+      },
+      {
+        "date": "2026-09-18",
+        "status": "detected",
+        "value": 74
+      },
+      {
+        "date": "2026-10-23",
+        "status": "detected",
+        "value": 126
+      }
+    ]
+  },
+  "immune_response": {
+    "unit": "responding T cells per million blood cells",
+    "timepoints": [
+      "2026-05-29",
+      "2026-07-10",
+      "2026-08-21",
+      "2026-09-18",
+      "2026-10-23"
+    ],
+    "targets": [
+      {
+        "id": "T1",
+        "label": "Target 1",
+        "gene": "TP53",
+        "values": [
+          8,
+          72,
+          155,
+          192,
+          215
+        ],
+        "ensembl_id": "ENSG00000141510"
+      },
+      {
+        "id": "T2",
+        "label": "Target 2",
+        "gene": "RB1",
+        "values": [
+          5,
+          45,
+          110,
+          146,
+          160
+        ],
+        "ensembl_id": "ENSG00000139687"
+      },
+      {
+        "id": "T3",
+        "label": "Target 3",
+        "gene": "ATRX",
+        "values": [
+          12,
+          38,
+          82,
+          94,
+          102
+        ],
+        "ensembl_id": "ENSG00000085224"
+      },
+      {
+        "id": "T4",
+        "label": "Target 4",
+        "gene": "PTEN",
+        "values": [
+          4,
+          26,
+          44,
+          48,
+          51
+        ],
+        "ensembl_id": "ENSG00000171862"
+      },
+      {
+        "id": "T5",
+        "label": "Target 5",
+        "gene": "NF1",
+        "values": [
+          6,
+          35,
+          68,
+          41,
+          19
+        ],
+        "ensembl_id": "ENSG00000196712"
+      },
+      {
+        "id": "T6",
+        "label": "Target 6",
+        "gene": "SETD2",
+        "values": [
+          3,
+          4,
+          7,
+          5,
+          6
+        ],
+        "ensembl_id": "ENSG00000181555"
+      },
+      {
+        "id": "T7",
+        "label": "Target 7",
+        "gene": "KMT2D",
+        "values": [
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "ensembl_id": "ENSG00000167548"
+      },
+      {
+        "id": "T8",
+        "label": "Target 8",
+        "gene": "ARID1A",
+        "values": [
+          7,
+          22,
+          38,
+          null,
+          43
+        ],
+        "ensembl_id": "ENSG00000117713"
+      }
+    ]
+  },
+  "scans": [
+    {
+      "id": "S1",
+      "date": "2026-05-26",
+      "type": "CT",
+      "report_status": "reviewed",
+      "summary": "Baseline scan reviewed with the treating team before the first dose."
+    },
+    {
+      "id": "S2",
+      "date": "2026-08-18",
+      "type": "CT",
+      "report_status": "reviewed",
+      "summary": "Treating team reported no significant change from the May scan."
+    },
+    {
+      "id": "S3",
+      "date": "2026-10-27",
+      "type": "CT",
+      "report_status": "requested",
+      "summary": null
+    }
+  ],
+  "updates": [
+    {
+      "date": "2026-10-29",
+      "title": "Latest scan report requested",
+      "detail": "Please provide the October 27 report ahead of the November 5 case review.",
+      "request_id": "R1"
+    },
+    {
+      "date": "2026-10-28",
+      "title": "October monitoring results available",
+      "detail": "Blood and immune-response measurements have been added to your case."
+    },
+    {
+      "date": "2026-09-18",
+      "title": "Dose 6 given",
+      "detail": "Your treating team recorded your sixth dose."
+    }
+  ],
+  "request": {
+    "id": "R1",
+    "status": "open",
+    "title": "Send your latest scan report",
+    "scan_id": "S3",
+    "requested_on": "2026-10-29",
+    "requested_by": "Dr. Isaac Kleiner",
+    "requested_by_date": "2026-11-03",
+    "review_date": "2026-11-05",
+    "reason": "We need the written report from your October 27 CT scan to review alongside your latest blood results and your treating team's assessment.",
+    "instructions": "Please provide the written radiology report. We do not need the scan images. If you do not have the report, tell us who holds it so we can help obtain it.",
+    "rules": {
+      "upload": {
+        "required": [
+          "file"
+        ],
+        "optional": [
+          "note"
+        ],
+        "max_note_characters": 1000,
+        "accepted_extensions": [
+          ".pdf",
+          ".jpg",
+          ".jpeg",
+          ".png"
+        ],
+        "max_file_bytes": 10485760,
+        "max_files": 1,
+        "validate": "Check extension case-insensitively and size. File-content interpretation is not needed; a particular filename is not required. A zero-byte file is invalid.",
+        "submitted_status": "awaiting_review",
+        "next_step": "The Serova team will check your report and contact you if anything else is needed."
+      },
+      "help": {
+        "required": [
+          "organization",
+          "contact"
+        ],
+        "optional": [
+          "note"
+        ],
+        "max_note_characters": 1000,
+        "contact_definition": "An email address or phone number for the hospital, clinic, or clinician. Either is sufficient. Require nonblank text; sophisticated address or phone validation is outside scope.",
+        "submitted_status": "help_requested",
+        "next_step": "The Serova team will follow up with you about obtaining the report. No hospital has been contacted by this prototype."
+      },
+      "draft": "Preserve entered text and the chosen path on refresh. Never claim a file is attached after refresh unless its bytes were retained. Reselecting a file is acceptable.",
+      "switching_paths": "Let the patient change their response path before submitting. Preserve text already entered while switching, but submit only the active path.",
+      "submission": "Let the patient check and change their response before submitting. Persist the submitted status and response summary on refresh. File metadata is sufficient after submission; byte retention is optional. Do not allow a second submission while this request awaits review or follow-up.",
+      "reset": "Provide a documented way for the reviewer to restore the initial case and try the other path. A reset control, documented browser-storage reset, or equivalent for your implementation is sufficient.",
+      "effect": "Only the request status and response change. The latest scan remains unreviewed. No doses, case milestones, or scientific measurements change."
+    }
+  },
+  "care_team": [
+    {
+      "name": "Dr. Isaac Kleiner",
+      "role": "Serova clinical contact"
+    },
+    {
+      "name": "Alyx Vance",
+      "role": "Serova patient coordinator"
+    },
+    {
+      "name": "Dr. Eli Vance",
+      "role": "Treating oncologist",
+      "organization": "Black Mesa Medical Center"
+    }
+  ],
+  "field_notes": {
+    "as_of": "The fixed current date for the exercise; do not use the viewer's system date for overdue or upcoming labels.",
+    "gene": "The name of the gene containing the fictional change targeted by the vaccine; the values are illustrative and not actual vaccine targets.",
+    "immune_response.values": "Values correspond by position to timepoints. Null means not measured. Zero is a measured zero. No response threshold or clinical classification is required.",
+    "blood_monitoring": "All draws use the same 50 ppm detection limit. Below-detection draws have no measured numeric value.",
+    "scans.summary": "Supplied clinical wording, not a calculation from chart values. Null for the latest scan means its report is not yet held or reviewed.",
+    "doses": "An illustrative schedule, not a recommended dosing protocol. Planned doses are provisional.",
+    "clinical_update": "Supplied interpretation to communicate without diagnosing the patient. Shortening it is allowed if its meaning is preserved.",
+    "synthetic": "The case is fictional for this exercise; all supplied clinical, genomic and single-cell datasets are assigned to this patient.",
+    "immune_response.targets.ensembl_id": "Stable Ensembl gene identifier, without a version suffix."
+  },
+  "genomics": {
+    "file": "genomics.json",
+    "context": "Measurements assigned to Gordon Freeman’s case for this fictional exercise.",
+    "documentation": "../README.md",
+    "case_id": "DEMO-1042"
+  },
+  "cell_atlas": {
+    "file": "atlas.json",
+    "context": "Measurements assigned to Gordon Freeman’s case for this fictional exercise.",
+    "documentation": "../README.md",
+    "case_id": "DEMO-1042"
+  },
+  "available_datasets": [
+    "genomics.json",
+    "atlas.json"
+  ]
+}

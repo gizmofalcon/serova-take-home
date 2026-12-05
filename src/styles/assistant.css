@@ -464,6 +464,7 @@
   transition:
     transform var(--dur-press) var(--ease-out),
     opacity var(--dur-hover) var(--ease-out);
+  corner-shape: round; /* a circle, so it stays one */
 }
 .send:disabled {
   opacity: 0.35;

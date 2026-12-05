@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Arrow, Check, Cross } from '../components/Icon';
 import { Mark } from '../components/Logo';
 import { useCase } from '../data/CaseContext';
 import { dayMonth } from '../lib/dates';
 import { curly } from '../lib/format';
+import { ASSISTANT } from './name';
 import { usePresence } from '../lib/motion';
 import { navigate, type PageId } from '../lib/route';
 import {
   addQuestion,
-  askSerova,
+  askAssistant,
   choosePath,
   closeAssistant,
   focusCells,
@@ -31,8 +32,8 @@ const PAGE_NAMES: Record<PageId, string> = {
   'care-team': 'Care team',
 };
 
-/* Serova's panel. It slides in beside the page when you ask something, and the page stays where it is. It reads for
-   a moment, answers in two or three sentences from your record, says where that came from, lights the part of the
+/* Sage's panel. It slides in beside the page when you ask something, and the page stays where it is. It reads for
+   a moment, answers in two or three sentences from your record (arriving a word at a time), says where that came from, lights the part of the
    page it's about, and offers what you might ask next. It acts only when you press one of its buttons. */
 export function AssistantPanel({ page }: { page: PageId }) {
   const data = useCase();
@@ -62,7 +63,7 @@ export function AssistantPanel({ page }: { page: PageId }) {
     const q = question.trim();
     if (!q) return;
     setText('');
-    void askSerova(q, data, page);
+    void askAssistant(q, data, page);
   };
   const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -73,11 +74,11 @@ export function AssistantPanel({ page }: { page: PageId }) {
   const offers = note ? followUps(note.answer, data, sent) : suggestions(page, data, sent);
 
   return (
-    <aside className="assistant" data-state={open ? 'open' : 'closed'} aria-label="Serova">
+    <aside className="assistant" data-state={open ? 'open' : 'closed'} aria-label={ASSISTANT}>
       <header className="assistant-head">
         <span className="assistant-name">
           <Mark size={16} />
-          Serova
+          {ASSISTANT}
         </span>
         <button type="button" className="icon-button" aria-label="Close" onClick={closeAssistant}>
           <Cross />
@@ -93,7 +94,7 @@ export function AssistantPanel({ page }: { page: PageId }) {
           </p>
         )}
         {!reading && offers.length > 0 && (
-          <div className="offers" style={{ '--i': note ? 4 : 0 } as CSSProperties}>
+          <div className="offers" style={{ '--i': note ? wordsIn(note.answer.body) + 6 : 0 } as CSSProperties}>
             {note && <p className="offers-label">You could also ask</p>}
             {offers.map((offer) => (
               <button key={offer} type="button" className="offer" onClick={() => ask(offer)}>
@@ -111,11 +112,11 @@ export function AssistantPanel({ page }: { page: PageId }) {
           ask(text);
         }}
       >
-        <label className="sr-only" htmlFor="ask-serova">
-          Ask Serova
+        <label className="sr-only" htmlFor="ask-assistant">
+          Ask {ASSISTANT}
         </label>
         <textarea
-          id="ask-serova"
+          id="ask-assistant"
           ref={field}
           rows={1}
           value={text}
@@ -132,8 +133,8 @@ export function AssistantPanel({ page }: { page: PageId }) {
   );
 }
 
-/** While Serova reads: the question, and its mark's slices moving like a scanner. */
-function Reading({ question }: { question: string }) {
+/** While Sage reads: the question, and its mark's slices moving like a scanner. */
+export function Reading({ question }: { question: string }) {
   return (
     <div className="reading">
       <p className="answer-q">{question}</p>
@@ -145,29 +146,40 @@ function Reading({ question }: { question: string }) {
   );
 }
 
-/** The answer: the question echoed, the answer a sentence at a time, its source, and what Serova can do next. */
-function Answer({ note, page }: { note: ActiveNote; page: PageId }) {
+/** How many words an answer has: its pieces arrive one after another, so what follows the words waits for them. */
+export const wordsIn = (body: string) => curly(body).split(/\s+/).filter(Boolean).length;
+
+/** The answer: the question echoed, the answer arriving a word at a time (Sage working it out, rather than all at
+    once), its source, and what Sage can do next, once the words are in. */
+export function Answer({ note, page, onClose }: { note: ActiveNote; page: PageId; onClose?: () => void }) {
   const { answer } = note;
-  const body = curly(answer.body);
-  const sentences = body.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [body];
+  const words = curly(answer.body).split(/\s+/).filter(Boolean);
   const elsewhere = answer.place.page !== page;
   return (
     <div className="answer">
-      <p className="answer-q">{answer.question}</p>
+      <div className="answer-top">
+        <p className="answer-q">{answer.question}</p>
+        {onClose && (
+          <button type="button" className="icon-button" aria-label="Close the answer" title="Close" onClick={onClose}>
+            <Cross />
+          </button>
+        )}
+      </div>
       <p className="answer-body">
-        {sentences.map((sentence, i) => (
-          <span key={i} style={{ '--i': i } as CSSProperties}>
-            {sentence}
-          </span>
+        {words.map((word, i) => (
+          <Fragment key={i}>
+            <span style={{ '--i': i } as CSSProperties}>{word}</span>
+            {i < words.length - 1 && ' '}
+          </Fragment>
         ))}
       </p>
       {answer.source && (
-        <p className="answer-source" style={{ '--i': sentences.length } as CSSProperties}>
+        <p className="answer-source" style={{ '--i': words.length + 2 } as CSSProperties}>
           <Mark size={12} />
           {curly(answer.source)}
         </p>
       )}
-      <div className="answer-actions" style={{ '--i': sentences.length + 1 } as CSSProperties}>
+      <div className="answer-actions" style={{ '--i': words.length + 4 } as CSSProperties}>
         {answer.actions.map((action, i) => (
           <AnswerAction key={i} action={action} note={note} primary={i === 0} />
         ))}
@@ -184,11 +196,13 @@ function Answer({ note, page }: { note: ActiveNote; page: PageId }) {
 
 function AnswerAction({ action, note, primary }: { action: Action; note: ActiveNote; primary: boolean }) {
   const data = useCase();
+  // already on the list (from this answer, or from follow mode, which keeps no answer of its own)
+  const asked = usePortal((s) => action.kind === 'add-question' && s.questions.some((q) => q.text.toLowerCase() === action.question.toLowerCase()));
   const review = dayMonth(data.request.review_date);
   const style = `btn sm${primary ? ' go' : ''}`;
   switch (action.kind) {
     case 'add-question':
-      return note.added ? (
+      return note.added || asked ? (
         <span className="btn sm done" role="status">
           <Check size={12} />
           Added for {review}

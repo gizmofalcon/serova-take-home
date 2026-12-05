@@ -20,6 +20,7 @@ export function CellControls({ index }: { index: CellIndex }) {
             <button
               type="button"
               className="family"
+              data-sage={`family:${i}`}
               aria-pressed={family === i}
               data-dim={(family != null && family !== i) || undefined}
               onClick={() => focusCells({ family: family === i ? null : i })}
@@ -51,7 +52,15 @@ export function CellControls({ index }: { index: CellIndex }) {
           All <span className="num">{count(index.n)}</span>
         </button>
         {index.samples.map((s, k) => (
-          <button key={s.id} type="button" role="radio" aria-checked={sample === k} className="chip" onClick={() => focusCells({ sample: sample === k ? null : k })}>
+          <button
+            key={s.id}
+            type="button"
+            role="radio"
+            aria-checked={sample === k}
+            className="chip"
+            data-sage={`cell-sample:${k}`}
+            onClick={() => focusCells({ sample: sample === k ? null : k })}
+          >
             {s.letter} <span className="num">{count(counts.bySample[k])}</span>
           </button>
         ))}

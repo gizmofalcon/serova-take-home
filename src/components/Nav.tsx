@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react';
-import { AskBox } from '../assistant/AskBox';
 import { useCase } from '../data/CaseContext';
 import { weekdayDate } from '../lib/dates';
 import { hrefTo, type PageId, type Route } from '../lib/route';
@@ -16,7 +15,7 @@ const PAGES: { id: PageId; label: string }[] = [
   { id: 'care-team', label: 'Care team' },
 ];
 
-/* The navigation: Serova's logo, five plain links, the questions for the case review, the ask box, and at the foot,
+/* The navigation: Serova's logo, five plain links, the questions for the case review, and at the foot,
    who this is and when the case review is. On narrow screens it becomes a bar across the top. */
 export function Nav({ route }: { route: Route }) {
   const data = useCase();
@@ -45,7 +44,6 @@ export function Nav({ route }: { route: Route }) {
       </nav>
       <div className="nav-tools">
         <QuestionsButton />
-        <AskBox />
       </div>
       <footer className="nav-foot">
         <p className="nav-person">{data.patient.name}</p>

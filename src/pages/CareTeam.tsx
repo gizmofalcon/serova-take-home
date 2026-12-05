@@ -31,8 +31,8 @@ export function CareTeam() {
       <PageHead title="Care team" />
       <Section id="team">
         <ul className="list">
-          {data.care_team.map((person) => (
-            <li key={person.name} className="list-row">
+          {data.care_team.map((person, i) => (
+            <li key={person.name} className="list-row" data-sage={`person:${i}`}>
               <div className="list-main">
                 <p className="list-name">{person.name}</p>
                 <p className="list-detail">

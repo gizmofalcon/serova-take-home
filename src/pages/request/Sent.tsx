@@ -41,7 +41,7 @@ export function Sent({ submission }: { submission: Submission }) {
           {upload ? 'Your report is with the Serova team. That’s all we need from you for now.' : 'Your request is with the Serova team. We’ll follow up with you about getting your report.'}
         </p>
       </header>
-      <Section id="request" label="What happens now" aside={<WhatYouSent submission={submission} />}>
+      <Section id="request" label="What happens now" sage={<WhatYouSent submission={submission} />}>
         <ol className="steps">
           {steps.map((step, i) => (
             <li key={step.what} className="step">

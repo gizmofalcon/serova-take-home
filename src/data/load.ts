@@ -36,8 +36,15 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
   };
 }
 
-export const loadGenes = once((): Promise<GeneIndex> => getJson<Genomics>('genomics.json').then(indexGenes));
-export const loadCells = once((): Promise<CellIndex> => getJson<Atlas>('atlas.json').then(indexCells));
+let genesReady: GeneIndex | null = null;
+let cellsReady: CellIndex | null = null;
+
+export const loadGenes = once((): Promise<GeneIndex> => getJson<Genomics>('genomics.json').then((raw) => (genesReady = indexGenes(raw))));
+export const loadCells = once((): Promise<CellIndex> => getJson<Atlas>('atlas.json').then((raw) => (cellsReady = indexCells(raw))));
+
+/** The gene table and cell atlas if they've loaded, for things that can't wait for them (Sage's explanations). */
+export const peekGenes = () => genesReady;
+export const peekCells = () => cellsReady;
 
 /** Starts loading the profile's data while the browser is idle, so the profile page is ready when it's opened. */
 export function preloadProfile() {

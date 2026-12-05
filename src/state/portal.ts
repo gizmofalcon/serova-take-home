@@ -1,10 +1,12 @@
-/* Everything the patient does in the portal, in one store: the questions for the case review, what Serova has done
+/* Everything the patient does in the portal, in one store: the questions for the case review, what Sage has done
    for them, the request draft and what was sent, and a little shared view state (the assistant's current answer, the
    cell map's focus, the selected gene).
 
    What must survive a reload is written to localStorage on every change; the draft's report file goes to IndexedDB
    (lib/fileStore.ts). Reset with the "Reset demo" button, or by opening the site with ?reset. */
 import { answer, topicOf, type Answer, type Effect, type Place, type SectionId } from '../assistant/answer';
+import { explain, labelOf } from '../assistant/explain';
+import { setLens } from '../assistant/lens';
 import { clinicalContact, shortName } from '../data/case';
 import { loadCells } from '../data/load';
 import type { CaseData } from '../data/types';
@@ -18,6 +20,7 @@ export type Question = { id: string; text: string };
 export type Done = { id: string; text: string };
 export type ActiveNote = { id: string; answer: Answer; added: boolean };
 export type Attachment = { file: File; meta: FileMeta };
+export type FollowCard = { id: string; answer: Answer; ready: boolean };
 /** The part of a page an answer is about: lit while the answer is open. */
 export type Spotlight = { section: SectionId; gene?: string };
 
@@ -32,8 +35,21 @@ export type PortalState = {
   restoring: boolean;
   submission: Submission | null;
   seenResults: boolean;
-  /** Serova's panel: whether it's open, the question it's reading, and its answer. */
+  /** Sage: whether its sheet is open (on a phone), the question it's reading, and its answer. */
   assistant: { open: boolean; reading: string | null; note: ActiveNote | null };
+  /** The section being read, which Sage's column reads along with. */
+  inView: SectionId | null;
+  /** Follow mode: Sage's orb follows the cursor (followOver: it's over something a click would ask about). A click
+      opens a card about that thing (followPin): Sage reads for a moment (ready false), then answers. orbAway holds
+      Sage's own orb back until the cursor's orb has flown home. */
+  follow: boolean;
+  followOver: boolean;
+  followPin: FollowCard | null;
+  orbAway: boolean;
+  /** Whether a Sage orb is being pointed at, which stirs it a little. */
+  orbPointed: boolean;
+  /** On Today: whether the orb is still at home above the greeting, rather than flown into Sage's place. */
+  orbHome: boolean;
   spotlight: Spotlight | null;
   cells: { family: number | null; sample: number | null };
   gene: string | null;
@@ -59,6 +75,13 @@ function fresh(): PortalState {
     submission: null,
     seenResults: false,
     assistant: { open: false, reading: null, note: null },
+    inView: null,
+    follow: false,
+    followOver: false,
+    followPin: null,
+    orbAway: false,
+    orbPointed: false,
+    orbHome: true,
     spotlight: null,
     cells: { family: null, sample: null },
     gene: null,
@@ -154,7 +177,7 @@ window.addEventListener('storage', (event) => {
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-/* ---------- questions for the case review, and what Serova has done ---------- */
+/* ---------- questions for the case review, and what Sage has done ---------- */
 
 /** Adds a question unless it's already there. True if it was added. */
 export function addQuestion(text: string): boolean {
@@ -254,15 +277,114 @@ export const SENDING_MS = 650;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, prefersReducedMotion() ? 0 : ms));
 
-/** Opens Serova's panel, ready for a question. */
+/** Opens Sage's panel, ready for a question. */
 export const openAssistant = () => portal.set((s) => ({ assistant: { ...s.assistant, open: true } }));
 
-export const closeAssistant = () => portal.set({ assistant: { open: false, reading: null, note: null }, spotlight: null });
+export function closeAssistant() {
+  portal.set({ assistant: { open: false, reading: null, note: null }, spotlight: null });
+  if (!portal.get().follow) setLens(null);
+}
 
-/** Asks Serova. The panel opens beside the page with a short reading beat (it also waits for the cell atlas when an
+/* ---------- reading along, asking about a thing, following the cursor ---------- */
+
+export const setInView = (id: SectionId | null) => {
+  if (portal.get().inView !== id) portal.set({ inView: id });
+};
+
+export const setOrbPointed = (on: boolean) => {
+  if (portal.get().orbPointed !== on) portal.set({ orbPointed: on });
+};
+
+export const setOrbHome = (home: boolean) => {
+  if (portal.get().orbHome !== home) portal.set({ orbHome: home });
+};
+
+/** Follow mode on or off. On, Sage's orb leaves its place to follow the cursor (it flies home when it's off, and
+    clears orbAway on landing). Off, the cards and the lens go too (unless an answer is holding the lens). */
+export function setFollow(on: boolean) {
+  portal.set(on ? { follow: true, orbAway: true, followOver: false, followPin: null } : { follow: false, followOver: false, followPin: null });
+  if (!on && !portal.get().assistant.note) setLens(null);
+}
+
+export const setOrbAway = (away: boolean) => {
+  if (portal.get().orbAway !== away) portal.set({ orbAway: away });
+};
+
+/** For the orbs' double-click: their single click puts the cursor in Sage's field, which following doesn't need. */
+export function toggleFollow() {
+  if (document.activeElement?.id === 'sage-ask') (document.activeElement as HTMLElement).blur();
+  setFollow(!portal.get().follow);
+}
+
+/** What the lens marks for a thing: the thing itself, or for a whole section, its panel. */
+const markOf = (element: Element, ref: string) => (ref.startsWith('section:') ? (element.querySelector(':scope > .panel') ?? element) : element);
+
+/** Sage's words about a marked thing on the page, as an answer. */
+function explainElement(element: Element, data: CaseData, from: PageId): Answer | null {
+  const ref = element.getAttribute('data-sage');
+  if (!ref) return null;
+  const section = (element.closest('.section')?.id || undefined) as SectionId | undefined;
+  return explain(ref, data, { from, section, submission: portal.get().submission });
+}
+
+/** In follow mode: what the cursor is over. Nothing is said yet; the lens shows what a click would ask about (not a
+    whole section, which would ring the panel at every pause), and the orb stirs a little. */
+export function pointAt(element: Element | null) {
+  const over = element !== null;
+  if (portal.get().followOver !== over) portal.set({ followOver: over });
+  if (portal.get().followPin) return; // the open card keeps the lens on its thing
+  const ref = element?.getAttribute('data-sage');
+  setLens(element && ref && !ref.startsWith('section:') ? element : null);
+}
+
+/** How long Sage reads before answering a click in follow mode. */
+const THINK_MS = 900;
+
+/** In follow mode, a click: a card opens with that thing, Sage reads for a moment (the orb stirring), then the
+    explanation arrives, with what can be done next. A newer click takes over from one still being read. */
+export async function pinThing(element: Element, data: CaseData, from: PageId) {
+  const answer = explainElement(element, data, from);
+  if (!answer) return;
+  const id = newId();
+  portal.set({ followPin: { id, answer, ready: false } });
+  setLens(markOf(element, element.getAttribute('data-sage')!));
+  await pause(THINK_MS);
+  if (portal.get().followPin?.id !== id) return;
+  portal.set({ followPin: { id, answer, ready: true } });
+}
+
+export function unpin() {
+  if (!portal.get().followPin) return;
+  portal.set({ followPin: null });
+  setLens(null);
+}
+
+/** From a pinned card, "Continue with Sage": the conversation moves to Sage's panel and the orb goes home. */
+export function continueWithSage(answer: Answer) {
+  setFollow(false);
+  portal.set({ assistant: { open: true, reading: null, note: { id: newId(), answer, added: false } } });
+  requestAnimationFrame(() => document.getElementById('sage-ask')?.focus());
+}
+
+/** A right-click's "Ask Sage about this": a short reading beat, then Sage's answer about that thing, with the lens
+    on it until the answer is closed. */
+export async function askAbout(element: Element, data: CaseData, from: PageId) {
+  const ref = element.getAttribute('data-sage');
+  if (!ref) return;
+  const label = labelOf(ref, data);
+  const section = (element.closest('.section')?.id || undefined) as SectionId | undefined;
+  portal.set({ assistant: { open: true, reading: label, note: null }, spotlight: null });
+  setLens(markOf(element, ref));
+  await pause(350);
+  if (portal.get().assistant.reading !== label) return;
+  const reply = explain(ref, data, { from, section, submission: portal.get().submission });
+  portal.set({ assistant: { open: true, reading: null, note: { id: newId(), answer: reply, added: false } } });
+}
+
+/** Asks Sage. The panel opens beside the page with a short reading beat (it also waits for the cell atlas when an
     answer counts cells), then the answer. The page stays where it is; if the answer is about something on this page,
     that part is lit and brought into view. */
-export async function askSerova(question: string, data: CaseData, from: PageId) {
+export async function askAssistant(question: string, data: CaseData, from: PageId) {
   portal.set({ assistant: { open: true, reading: question, note: null }, spotlight: null });
   const { submission } = portal.get();
   const needsCells = topicOf(question, data).topic === 'cells';

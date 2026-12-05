@@ -27,7 +27,7 @@ export function GeneRanks({ index, row }: { index: GeneIndex; row: GeneRow }) {
           const at = row.below[s];
           const right = at > 0.5;
           return (
-            <li key={sample.id} className="rank">
+            <li key={sample.id} className="rank" data-sage={`gene:${row.at}:${s}`}>
               <span className="rank-sample">
                 <span className="rank-letter">{sample.letter}</span>
                 <span className="rank-group">{GROUP_LABEL[sample.group]}</span>

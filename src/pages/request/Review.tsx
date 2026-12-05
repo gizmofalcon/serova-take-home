@@ -72,7 +72,7 @@ export function Review() {
       <PageHead crumb={<RequestCrumb />} title="Check before you send" />
       <Section
         id="request"
-        aside={
+        sage={
           <div className="aside-block">
             <h3 className="aside-title">Goes to</h3>
             <p className="aside-quote">{upload ? lead.name : 'The Serova team'}</p>

@@ -12,7 +12,7 @@ export function Logo({ size = 22 }: { size?: number }) {
   );
 }
 
-/** The mark alone: on everything Serova's assistant wrote or did. */
+/** The mark alone: on everything Sage, the assistant, wrote or did. */
 export function Mark({ size = 14, className = '' }: { size?: number; className?: string }) {
   return <MarkSvg className={`mark ${className}`} style={{ width: size, height: size }} />;
 }

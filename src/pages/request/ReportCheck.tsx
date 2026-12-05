@@ -8,7 +8,7 @@ import { readReport, type ReportFacts } from '../../lib/pdf';
 import { logDone, portal, usePortal } from '../../state/portal';
 import { checkReport, extensionOf, type ReportCheck as Check_ } from '../../state/request';
 
-/* The report check, in the margin of the upload path. Serova reads the lines the report states about itself (patient,
+/* The report check, in the margin of the upload path. Sage reads the lines the report states about itself (patient,
    scan, date) and compares them with the request, so a patient who picked their August report by mistake hears about
    it before sending. It never reads findings and never blocks sending: our reading could be wrong, and the care team
    checks every report anyway. */

@@ -20,7 +20,7 @@ export function ImmuneMultiples() {
   const lit = usePortal((s) => (s.spotlight?.section === 'immune' ? s.spotlight.gene : undefined));
 
   return (
-    <div className="multiples-wrap">
+    <div className="multiples-wrap" data-sage="chart:immune">
       <p className="multiples-date" aria-live="polite">
         On {dayMonth(timepoints[shown])}
       </p>
@@ -76,7 +76,12 @@ function SmallChart({ target, order, days, hover, shown, onHover, lit }: SmallPr
   };
 
   return (
-    <div className="small-multiple" data-lit={lit === target.gene || undefined} data-quiet={(lit && lit !== target.gene) || undefined}>
+    <div
+      className="small-multiple"
+      data-sage={`target:${target.gene}`}
+      data-lit={lit === target.gene || undefined}
+      data-quiet={(lit && lit !== target.gene) || undefined}
+    >
       <div className="sm-head">
         <span className="sm-gene">{target.gene}</span>
         <span className="sm-target">Target {order}</span>

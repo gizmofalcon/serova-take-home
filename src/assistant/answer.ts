@@ -1,4 +1,4 @@
-/* Serova's assistant: what it says, and where. It answers from the patient's own record, in two or three sentences,
+/* Sage, the assistant: what it says, and where. It answers from the patient's own record, in two or three sentences,
    names where the answer came from, and never says what a result means for the patient's health; those questions go
    to the care team, with an offer to add them to the questions for the case review. It acts only through buttons the
    patient presses, each naming exactly what it will do.
@@ -13,7 +13,7 @@ import { count, listAnd, listOr } from '../lib/format';
 import type { PageId } from '../lib/route';
 import type { Submission } from '../state/request';
 
-export type SectionId = 'journey' | 'needs' | 'changed' | 'dna' | 'immune' | 'genes' | 'cells' | 'request' | 'scans' | 'team' | 'note';
+export type SectionId = 'updates' | 'journey' | 'needs' | 'changed' | 'dna' | 'immune' | 'genes' | 'cells' | 'request' | 'scans' | 'team' | 'note';
 export type Place = { page: PageId; section: SectionId };
 
 export type Action =
@@ -91,7 +91,7 @@ export function topicOf(question: string, data: CaseData): { topic: Topic; targe
 }
 
 /** Where an answer goes when it isn't about one section: the first section of the page the patient is on. */
-const HOME: Record<PageId, SectionId> = {
+export const HOME: Record<PageId, SectionId> = {
   today: 'journey',
   results: 'dna',
   profile: 'genes',
@@ -205,7 +205,7 @@ export function answer(question: string, data: CaseData, context: Context): Answ
         const scan = requestedScan(data);
         return {
           ...base,
-          body: `Add it on the request page. Serova reads the date on it to check it's the report from your ${dayMonth(scan.date)} scan, and you check everything before it's sent.`,
+          body: `Add it on the request page. I read the date on it to check it's the report from your ${dayMonth(scan.date)} scan, and you check everything before it's sent.`,
           source: `From ${lead}'s request`,
           place: { page: 'request', section: 'request' },
           actions: [{ kind: 'go', label: 'Upload the report', page: 'request', path: 'upload' }],
@@ -275,7 +275,7 @@ export function answer(question: string, data: CaseData, context: Context): Answ
 }
 
 /** One target's immune response, told from its numbers. */
-function immuneStory(target: Target, data: CaseData): string {
+export function immuneStory(target: Target, data: CaseData): string {
   const days = data.immune_response.timepoints;
   const points = target.values.flatMap((v, i) => (v == null ? [] : [{ v, day: days[i] }]));
   const missing = days.filter((_, i) => target.values[i] == null);

@@ -1,9 +1,10 @@
-/* The page: plain navigation on the left, the page's panels in the middle, and a margin beside them for small facts.
-   The page is the brand's cream; what the patient reads sits on white panels. Under 1100px the navigation becomes a
-   bar across the top and each margin follows its panel. */
+/* The page: plain navigation on the left, the page's panels in the middle, and Sage's column on the right, which reads
+   along with the section in view. The page is the brand's cream; what the patient reads sits on white panels. Under
+   1100px the navigation becomes a bar across the top, each section's note follows its panel, and Sage is a floating
+   button. */
 .shell {
   display: grid;
-  grid-template-columns: var(--nav-w) calc(var(--main-w) + var(--aside-gap) + var(--aside-w));
+  grid-template-columns: var(--nav-w) var(--main-w) var(--aside-w);
   column-gap: var(--nav-gap);
   justify-content: center;
   min-height: 100dvh;
@@ -133,14 +134,13 @@
 /* ---------- the page ---------- */
 .page {
   display: grid;
-  grid-template-columns: var(--main-w) var(--aside-w);
-  column-gap: var(--aside-gap);
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   min-height: 100dvh;
   padding-bottom: var(--s-9);
   outline: none;
   /* a page arrives by fading in where it will stay: nothing slides, nothing is pushed */
-  animation: fade var(--dur-enter) var(--ease-out) both;
+  animation: fade var(--dur-enter) var(--ease-out) backwards;
 }
 .page-head {
   grid-column: 1;
@@ -189,6 +189,10 @@
 .page-head + .section {
   padding-top: var(--s-6);
 }
+/* a page whose opening words are in Sage's column (Today, on a wide window) starts with its first section */
+.page > .sr-only:first-child + .section {
+  padding-top: var(--s-8);
+}
 .section-label {
   grid-column: 1;
   margin: 0 0 var(--s-3) 4px;
@@ -210,7 +214,7 @@
 .panel[data-tone='task'] {
   background: oklch(98.3% 0.012 162);
 }
-/* lit while one of Serova's answers is about it */
+/* lit while one of Sage's answers is about it */
 .section[data-spotlight] .panel {
   box-shadow:
     0 0 0 1.5px var(--v),
@@ -451,39 +455,9 @@
   border-radius: 50%;
   background: var(--key, var(--v-deep));
 }
-/* the record's updates, newest first: a date, the request's live status, and the update */
-.updates ul {
-  border-top: 1px solid var(--cream-3);
-}
-.update {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 3px var(--s-2);
-  padding: 9px 0 10px;
-  border-bottom: 1px solid var(--cream-3);
-}
-.update-date {
-  font-size: var(--text-cap);
-  line-height: var(--lh-cap);
-  color: var(--body);
-}
-/* on the cream page a pale pill would vanish, so these sit on white */
-.update .pill {
-  height: 20px;
-  padding: 0 8px;
-  background: var(--paper);
-  box-shadow: var(--shadow-chip);
-  font-size: 12px;
-}
-.update-title {
-  grid-column: 1 / -1;
-  font-size: var(--text-small);
-  line-height: 19px;
-  color: var(--ink);
-}
+/* the record's updates, newest first, in the middle of Today: the title links where there's somewhere to go */
 a.update-title {
-  justify-self: start;
+  display: inline-block;
   color: var(--v-ink);
   text-decoration: underline;
   text-decoration-color: var(--v-band);
@@ -691,10 +665,6 @@ a.update-title {
   }
   .questions {
     grid-area: questions;
-  }
-  .ask-button {
-    grid-area: ask;
-    align-self: center;
   }
   .nav-foot {
     grid-area: foot;

@@ -6,7 +6,7 @@ import { Cross } from './Icon';
 import { Popover } from './Popover';
 
 /* The questions for the case review. People forget what they meant to ask once they're in the room, so the portal
-   keeps a list: typed here, or added from one of Serova's answers. They can go with the scan report. */
+   keeps a list: typed here, or added from one of Sage's answers. They can go with the scan report. */
 export function QuestionList({ autoFocus = false }: { autoFocus?: boolean }) {
   const questions = usePortal((s) => s.questions);
   return (

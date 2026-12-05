@@ -5,7 +5,7 @@ import { useWidth } from '../lib/useWidth';
 import { usePortal } from '../state/portal';
 
 /* The cell map: 28,490 cells, each a dot placed near cells with similar RNA activity, coloured by family. Picking a
-   family or a sample (in the margin, or by asking Serova) lights those cells and greys the rest; the change crossfades
+   family or a sample (in the margin, or by asking Sage) lights those cells and greys the rest; the change crossfades
    between two canvases so nothing flickers. Hover a dot to read its supplied label. */
 type View = { width: number; height: number; scale: number; ox: number; oy: number };
 
@@ -135,7 +135,7 @@ export function CellMap({ index }: { index: CellIndex }) {
   ];
 
   return (
-    <div className="cell-map" ref={ref} style={{ height }} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+    <div className="cell-map" ref={ref} style={{ height }} data-sage="chart:cells" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
       {[0, 1].map((layer) => (
         <canvas key={layer} ref={layers[layer]} className="cell-layer" data-shown={shown === layer || undefined} style={{ width, height }} aria-hidden="true" />
       ))}

@@ -35,7 +35,7 @@ export function GeneGrid({ index, rows, selected, onSelect, onRemove }: Props) {
   const hide = () => setHover(null);
 
   return (
-    <div className="gene-grid" ref={wrap}>
+    <div className="gene-grid" ref={wrap} data-sage="chart:genes">
       <table>
         <caption className="sr-only">
           How active each gene is in each RNA sample, as the share of the {count(index.count)} genes measured there that are less active
@@ -70,7 +70,7 @@ export function GeneGrid({ index, rows, selected, onSelect, onRemove }: Props) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.at} data-selected={row.symbol === selected || undefined}>
-              <th scope="row">
+              <th scope="row" data-sage={`gene:${row.at}`}>
                 <button type="button" className="g-gene" aria-pressed={row.symbol === selected} onClick={() => onSelect(row.symbol)}>
                   <span className="g-symbol">{row.symbol}</span>
                   <span className="g-sub">{row.target ? `Target ${row.target}` : 'not a target'}</span>
@@ -80,6 +80,7 @@ export function GeneGrid({ index, rows, selected, onSelect, onRemove }: Props) {
                 <td key={s} className={s > 0 && index.samples[s].group !== index.samples[s - 1].group ? 'group-start' : undefined}>
                   <span
                     className={`g-dot${row.target ? '' : ' other'}`}
+                    data-sage={`gene:${row.at}:${s}`}
                     style={{ '--r': `${dotRadius(share).toFixed(2)}px` } as CSSProperties}
                     tabIndex={0}
                     role="img"

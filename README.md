@@ -1,6 +1,6 @@
 # Serova, the patient portal
 
-A portal for a patient on a personalized cancer vaccine. It shows where their care stands and what changed, and lets them explore their tumor's molecular profile. It also lets them answer their care team's request for a scan report: they can upload it, or ask Serova to get it.
+A portal for a patient on a personalized cancer vaccine. It shows where their care stands and what changed, and lets them explore their tumor's molecular profile. It also lets them answer their care team's request for a scan report: they can upload it, or ask Serova to get it. Sage, the portal's assistant, answers questions about all of it from the record.
 
 The case is the take-home's synthetic one: Gordon Freeman, 46, osteosarcoma, as of 30 October 2026. Every number on screen comes from the take-home's files (`src/data/case.json`, and `public/data` for the gene table and the cell atlas), and nothing is typed in by hand.
 
@@ -11,7 +11,7 @@ It's written for the person opening it after a message that says "new results": 
 ```bash
 npm install
 npm run dev        # http://localhost:5180
-npm test           # 48 tests of the rules, the report reader, the assistant, the gene ranks and the definitions
+npm test           # 54 tests of the rules, the report reader, Sage's answers and explanations, the gene ranks and the definitions
 npm run build      # a static site in dist/, which works from any folder or host
 ```
 
@@ -30,18 +30,24 @@ A draft can also be thrown away on its own, with **Discard draft** under the for
 **Upload path.** On Today, press **Upload the report**. Report files to try are in `public/samples`:
 
 1. Pick `unsupported.txt`. It's refused, with the reason.
-2. Pick `earlier-report.pdf`. Serova reads the report's header and flags it as the 18 August report.
+2. Pick `earlier-report.pdf`. Sage reads the report's header and flags it as the 18 August report.
 3. Press **Replace** and pick `scan-report.pdf`. It matches the 27 October scan.
 4. Add a note, then reload the page. The draft comes back, file included.
 5. Press **Check and send**, then **Send to Dr. Kleiner**. Today now shows **Awaiting review**.
 
-**Help path.** Reset first. Then either press **Ask us to get it**, or ask Serova "Can you get the report from the hospital?" and press **Fill in the request**.
+**Help path.** Reset first. Then either press **Ask us to get it**, or ask Sage "Can you get the report from the hospital?" and press **Fill in the request**.
 
 1. Add a phone number or email for the hospital.
 2. Press **Check and send**, then **Send to the Serova team**.
 3. Today now shows **Help requested**.
 
-To ask Serova things, use **Ask Serova** in the navigation, or the questions beside the results. Its panel slides in beside the page and the page stays where it is. Try:
+Sage lives in the right-hand column, which is the conversation; the middle keeps to the page's content. At the top of a page Sage's column opens with the page's words in the care team's voice (on Today, the greeting, with the orb large and breathing). Scroll and those condense away, the orb settles into Sage's header, and Sage reads along: each section's note appears as the section comes into view. To ask it something:
+
+- **Right-click** anything on the page: a point on a chart, a target, a dose, a gene dot, a step, a whole section, or some text you've selected. Choose **Ask Sage about this** and the answer appears in Sage's column, with a ring around the thing. Shift-right-click keeps the browser's own menu.
+- **Double-click the orb** (or press **Follow**) and the orb leaves Sage's column to follow your cursor. Pointing at something rings it: that's what a click would ask about. Click, and a card opens there: Sage reads for a moment ("Reading your immune results…"), then the answer arrives a word at a time, with what you can do about it and what to ask next. **Continue with Sage** moves the conversation into Sage's column and the orb flies home. While following, a click asks rather than doing what it usually would, like an inspector. Escape closes the card, then stops following.
+- **Type** in Sage's field, or press one of the questions it offers.
+
+On a phone there's no column: the greeting and the orb top Today, the orb flies into a floating Sage button at the top right as you scroll, and answers rise in a sheet. Try:
 
 - "Is 126 worse than before?", then add it to your questions for 5 Nov.
 - "Why did NF1 go down?"
@@ -51,12 +57,12 @@ To ask Serova things, use **Ask Serova** in the navigation, or the questions bes
 ## What's in it
 
 - **Today**:
-  - A greeting, then the care team's voice: the results are in, who reviews them and when, and how much is asked of you ("just one thing", or once it's sent, nothing more).
+  - In Sage's column (on a phone, at the top of the page): Sage's orb, breathing slowly, a greeting, then the care team's voice: the results are in, who reviews them and when, and how much is asked of you ("just one thing", or once it's sent, nothing more).
+  - **Updates**, newest first: the request (with its live status), the October results (marked new until you've opened them) and Dose 6.
   - **What happens next**, in order, each with how far away it is ("in 4 days"):
     1. Your scan report, the one thing to do, with why it's needed. If you've started, the button reads **Continue your response**. Once it's sent, it shows **Awaiting review** or **Help requested** with the next step as the request's rules word it.
     2. The case review, with your questions for it. People forget what they meant to ask, so the list is right there.
     3. The next doses, planned and to be confirmed by your treating team.
-  - **Updates** beside it, newest first: the request (with its live status), the October results (marked new until you've opened them) and Dose 6.
   - **Your new results**, led by Dr. Kleiner's own words ("Neither test alone tells us how the cancer is responding"), signed with the role and date, with the full note a click away. Then each result in words ("Higher than in September") before its number. There's a small tumor DNA chart and a rose of the immune response to all eight targets; pick a test date and the rose eases to it.
   - **Your treatment so far**: "6 of your 8 doses given", then one line through the year with the steps that made the vaccine, the doses and today. Beside it: on treatment, the diagnosis and the vaccine's eight targets.
 - **Results**:
@@ -77,7 +83,7 @@ React 19, TypeScript and Vite. The only runtime dependencies are React and React
 src/
   data/        the case files: types, loaders, and readings of them (genes.ts ranks genes, cells.ts folds cell types into families)
   state/       request.ts: the request rules as pure functions. portal.ts: the one store (questions, draft, what was sent) and its actions
-  assistant/   answer.ts: what Serova says, where, and what to ask next. Panel draws it; AskBox opens it
+  assistant/   answer.ts: Sage's answers to questions; explain.ts: what it says about a thing on the page and each section's line. SageColumn is its column, Panel its answers (and the sheet on a phone), SageMenu the right-click menu, SageLens the ring, Orb and LiveOrb its orbs (drawn live by fluid.ts), SageFab the phone button; name.ts holds the name
   charts/      one file per drawing: Journey, Rose, BloodChart, ImmuneMultiples, GeneGrid, GeneRanks, GeneLookup, CellMap
   pages/       Today, Results, Profile, Scans, CareTeam, and request/ (Compose, ReportCheck, Review, Sent)
   components/  the shell, navigation, section, popover, tooltip, toast, logo and icons
@@ -94,7 +100,7 @@ Each file opens with a comment saying what it's for. Components never hold raw c
 
 - plain navigation on the left;
 - the page in the brand's cream, with what the patient reads on white panels, each under a quiet label;
-- a margin beside the panels for small facts and questions to ask.
+- Sage's column on the right, which holds the conversation: the care team's opening words and greeting, then a note that reads along with the section in view. The middle keeps to content.
 
 Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is in Helvetica Neue, numbers included, with tabular figures. Viridian is the one accent, and the one task gets a soft green panel rather than an alarm colour. A muted red is kept for a wrong file.
 
@@ -114,9 +120,17 @@ Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is
 - *Always a way back.* A draft can be continued from Today, or discarded after a confirmation.
 - *What's not known is said.* The latest scan's findings aren't available yet, and the page says so.
 
-**Serova's assistant.**
+**Sage, the assistant.**
 
-- *Beside the page, never instead of it.* Its panel slides in over the right and the page stays where it is. It lights the panel it's talking about (and, on a chart, the result or target), and when the answer lives on another page it offers "Show me" rather than moving you.
+- *A word, not a person.* It's called Sage rather than a person's name, so it can't be mistaken for someone on the care team. The name is in one place, `assistant/name.ts`.
+- *At rest, alive.* On Today it waits above the greeting as a live orb, the way voice assistants show they're there: a sphere of slowly turning viridian cloud with Serova's stripes as faint slices through it, breathing at six breaths a minute (four seconds in, six out). It stirs when pointed at, and more while its panel is open or reading. It's a small WebGL shader (`assistant/fluid.ts`, no library); where WebGL isn't available, the flat mark breathes instead.
+- *Into its column.* As the page scrolls it lifts off, holds its height while the page scrolls away under it, and lands in the orb at the top of Sage's column. Every orb shares one clock, so the hand-over doesn't show. Scrolling back lifts it out again. On a phone it lands in the floating Sage button instead.
+
+- *Reading along.* Sage's column is the page's right margin, so it never covers the page. Each section hands it a note through a portal (`components/Section.tsx`): Sage's line about the section (`sectionSummary` in `assistant/explain.ts`) and whatever helps with it, like the updates, the dot-size key, the cell filters or the report check. On a phone the notes follow their panels instead.
+- *Ask about anything you can see.* Things Sage can explain are marked in the page (`data-sage="blood:2026-10-23"`, `"target:NF1"`, `"gene:…:…"` and so on), and `explain()` answers about them from the record, like its answers to typed questions. The ring (`SageLens.tsx`) marks the thing while the answer is open.
+- *Follow mode* (`assistant/Companion.tsx`). The orb shrinks and follows the cursor a little behind it, so it never covers what you point at. Nothing is said until you click: pointing only rings the thing and stirs the orb. A click opens a card on the thing, which stays put so its buttons can be reached; anything that moves the conversation on sends it to Sage's column, and the orb flies home to its place there.
+- *Working it out.* Sage reads before it answers: the orb stirs faster, its mark scans, and it says what it's reading. Then the answer arrives a word at a time behind a little blur, and its buttons once the words are in. Answers in Sage's column arrive the same way.
+- *Answers in place.* An answer replaces the reading note until it's closed (× or Escape). When the answer lives on another page, it offers "Show me" rather than moving you.
 - *A moment to read.* It shows its mark scanning for under half a second, then the answer arrives a sentence at a time, in the serif the care team writes in.
 - *What to ask next.* One or two follow-up questions under each answer; it isn't an open-ended chat.
 - *Short and sourced.* Each answer echoes the question, gives two or three sentences from the record, and names its source.
@@ -126,7 +140,7 @@ Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is
 
 **The report check.**
 
-- *What it reads.* Serova reads only the lines a report states about itself (patient, scan, date), with a small PDF reader in `lib/pdf.ts`, and compares them with the request.
+- *What it reads.* Sage reads only the lines a report states about itself (patient, scan, date), with a small PDF reader in `lib/pdf.ts`, and compares them with the request.
 - *Never blocks.* It never reads findings and never blocks sending, since a reading could be wrong and the care team checks every report.
 - *Images.* For a JPG or PNG it says it can't read photos and asks the patient to check.
 
@@ -138,7 +152,7 @@ Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is
 
 **Today is the record's date.** "Today" is the record's `as_of` (Fri 30 Oct 2026), never the viewer's calendar. The send time uses the viewer's clock.
 
-**Nothing jumps.** The case is part of the app, so the first frame is the real page with no splash. The profile's large files load in the background from the moment the portal opens; if they aren't in yet, the profile waits as a whole and appears in one piece. Serova's panel lies over the page instead of pushing it, and a page fades in where it stays.
+**Nothing jumps.** The case is part of the app, so the first frame is the real page with no splash. The profile's large files load in the background from the moment the portal opens; if they aren't in yet, the profile waits as a whole and appears in one piece. Sage's panel lies over the page instead of pushing it, and a page fades in where it stays. The orb leaves its space behind when it flies.
 
 **Motion.** It follows Emil Kowalski's rules:
 
@@ -146,9 +160,11 @@ Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is
 - *Presses* scale to 0.97.
 - *Popovers* grow from their button and leave faster than they came, with `@starting-style` for entrances.
 - *Pages* fade in where they stay; nothing slides into place.
-- *Serova's panel* slides in on the drawer curve and leaves faster, and its answer arrives a sentence at a time behind a little blur.
+- *Sage's notes* settle in with a short fade as each section comes into view, and its answers arrive a word at a time (26 ms apart) behind a little blur. The ring glides between things in 200 ms.
+- *The sheet* (on a phone) slides up on the drawer curve and leaves faster.
+- *Sage's orb* breathes on a sine curve and its cloud turns slowly, quickening smoothly (never jumping) when Sage is busy. Its flight follows the scroll, so it stops and reverses with it, and it pauses once it has landed. The button opens out from its mark in 280 ms and closes faster.
 - *Hover* effects apply only with a real pointer.
-- *Reduced motion* keeps only opacity.
+- *Reduced motion* keeps only opacity: the orb is drawn once and keeps still, fading as you scroll while the button fades in.
 
 The curves and durations are variables in `tokens.css`. JavaScript uses the same curve, from `lib/motion.ts`, for the one tween CSS can't do.
 
@@ -157,6 +173,8 @@ The curves and durations are variables in `tokens.css`. JavaScript uses the same
 - Every chart has a hidden data table.
 - The dots and dates can be reached by keyboard, and the date picker is a radio group with arrow keys.
 - Each defined term is read with its definition, so nothing has to open for a screen reader. After sending, focus moves to the thank-you.
+- On Today the orb is the way to Sage until it lands; the orb in Sage's column joins the tab order only then, so the keyboard never reaches something hidden.
+- Right-click works from the keyboard's menu key too, opening beside the focused thing. Follow mode has a Follow button for anyone who can't double-click. The reading notes aren't announced as you scroll; answers are.
 - On touch screens, buttons and chips are at least 44px tall.
 - Body text meets 4.5:1 contrast.
 - Focus is always visible, including on a field with an error.

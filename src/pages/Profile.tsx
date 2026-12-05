@@ -1,7 +1,7 @@
 import { Suspense, use, useMemo, useState, type CSSProperties } from 'react';
 import { ErrorBoundary, LoadFailed } from '../components/ErrorBoundary';
 import { Mark } from '../components/Logo';
-import { PageHead, Section } from '../components/Section';
+import { PageHead, SageIntro, Section } from '../components/Section';
 import { Term } from '../components/Term';
 import { CellControls } from '../charts/CellControls';
 import { CellMap } from '../charts/CellMap';
@@ -13,19 +13,21 @@ import { inWords } from '../data/case';
 import type { CellIndex } from '../data/cells';
 import { dotRadius, findEnsembl, geneRow, type GeneIndex } from '../data/genes';
 import { loadCells, loadGenes } from '../data/load';
-import { count, listAnd } from '../lib/format';
+import { count } from '../lib/format';
+import { useWide } from '../lib/useWide';
 import { selectGene, usePortal } from '../state/portal';
 
 /* Your profile: the science behind the vaccine, for whoever wants it. Its two data files load in the background
    from the moment the portal opens; if they aren't in yet, the page waits as a whole and then appears in one piece,
    so nothing below moves as it fills in. */
+const OPENING = 'The science behind your vaccine: what was measured in your tumor samples. It doesn’t show how treatment is going, and you don’t need it to follow your care.';
+
 export function Profile() {
+  const wide = useWide();
   return (
     <>
-      <PageHead
-        title="Your profile"
-        lead="The science behind your vaccine: what was measured in your tumor samples. It doesn’t show how treatment is going, and you don’t need it to follow your care."
-      />
+      <PageHead title="Your profile" lead={wide ? undefined : OPENING} />
+      <SageIntro>{OPENING}</SageIntro>
       <ErrorBoundary fallback={(_, retry) => <LoadFailed what="your profile" retry={retry} />}>
         <Suspense
           fallback={
@@ -48,10 +50,10 @@ function ProfileSections() {
   const cells = use(cellsLoading);
   return (
     <>
-      <Section id="genes" label="Gene activity" aside={<GeneAside index={genes} />}>
+      <Section id="genes" label="Gene activity" explainInline sage={<DotKey />}>
         <Genes index={genes} />
       </Section>
-      <Section id="cells" label="Cell map" aside={<CellControls index={cells} />}>
+      <Section id="cells" label="Cell map" explainInline sage={<CellControls index={cells} />}>
         <Cells index={cells} />
       </Section>
     </>
@@ -101,15 +103,10 @@ function Genes({ index }: { index: GeneIndex }) {
   );
 }
 
-function GeneAside({ index }: { index: GeneIndex }) {
-  const low = index.samples.filter((s) => s.lowTumor).map((s) => s.letter);
+/** What the dot sizes mean, beside the gene grid. */
+function DotKey() {
   return (
     <>
-      {low.length > 0 && (
-        <p className="aside-text">
-          {listAnd(low)} {low.length === 1 ? 'holds' : 'hold'} less tumor than the others, which can make tumor genes read lower.
-        </p>
-      )}
       <div className="aside-block">
         <p className="aside-title">Dot size</p>
         <ul className="size-key">

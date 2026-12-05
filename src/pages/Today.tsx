@@ -2,26 +2,32 @@ import type { MouseEvent } from 'react';
 import { Arrow, Ask, Check, Upload } from '../components/Icon';
 import { Mark } from '../components/Logo';
 import { QuestionList } from '../components/Questions';
-import { PageHead, Section } from '../components/Section';
+import { PageHead, SageIntro, Section } from '../components/Section';
 import { Term } from '../components/Term';
 import { BloodChart } from '../charts/BloodChart';
 import { Journey } from '../charts/Journey';
 import { Rose } from '../charts/Rose';
 import { suggestions } from '../assistant/answer';
+import { Orb } from '../assistant/Orb';
 import { useCase } from '../data/CaseContext';
 import { bloodSummary, clinicalContact, dosesGiven, firstName, inWords, noteSentences, plannedDoses, requestedScan, shortName, statusWords } from '../data/case';
 import type { IsoDay } from '../data/types';
-import { dayMonth, greeting, longDate, monthName, relativeDay, weekdayDate, weekdayName } from '../lib/dates';
+import { dayMonth, fullDate, greeting, longDate, monthName, relativeDay, weekdayDate, weekdayName } from '../lib/dates';
 import { navigate, type PageId } from '../lib/route';
-import { askSerova, choosePath, usePortal } from '../state/portal';
+import { useWide } from '../lib/useWide';
+import { askAssistant, choosePath, usePortal } from '../state/portal';
 import { draftStarted, statusLabel } from '../state/request';
 
-/* Today, in the order someone opening it after "new results" needs it: who's looking at the results and when, and
-   how much is asked of them (one thing, or nothing more); that one thing, with what comes after; what's changed,
-   framed by the care team's words before the numbers; and where the treatment stands. */
+/* Today. The greeting and the care team's opening words (who's looking at the results and when, and how much is
+   asked: one thing, or nothing more) are the conversation, so on a wide window they open Sage's column, with the orb
+   large and breathing; on a phone they top the page, the orb above them. The middle keeps to content, in the order
+   someone opening it after "new results" needs it: what's new, the one thing to do with what comes after, the new
+   results framed by the care team's words before the numbers, and where the treatment stands. */
 export function Today() {
   const data = useCase();
+  const wide = useWide();
   const submission = usePortal((s) => s.submission);
+  const done = usePortal((s) => s.done.length > 0);
   const { latest } = bloodSummary(data);
   const lead = shortName(clinicalContact(data).name);
   const month = monthName(latest.date);
@@ -32,25 +38,22 @@ export function Today() {
       ? `We have your scan report and your ${month} results. ${lead} will review them together at your case review on ${review}.`
       : `Your ${month} results are in. ${lead} will review them at your case review on ${review}, and we’ll follow up with you about your scan report.`;
 
+  const hello = `${greeting(new Date())}, ${firstName(data)}.`;
+
   return (
     <>
-      <PageHead title={`${greeting(new Date())}, ${firstName(data)}.`} lead={intro} />
-      <Section
-        id="needs"
-        label="What happens next"
-        aside={
-          <>
-            <Updates />
-            <DoneLog />
-          </>
-        }
-      >
+      {wide ? <h1 className="sr-only">Today</h1> : <PageHead above={<Orb />} title={hello} lead={intro} />}
+      <SageIntro greeting={hello}>{intro}</SageIntro>
+      <Section id="updates" label="Updates">
+        <Updates />
+      </Section>
+      <Section id="needs" label="What happens next" sage={done ? <DoneLog /> : undefined}>
         <NextSteps />
       </Section>
-      <Section id="changed" label={`Your new results, from ${dayMonth(latest.date)}`} aside={<AskAbout />}>
+      <Section id="changed" label={`Your new results, from ${dayMonth(latest.date)}`} sage={<AskAbout />}>
         <NewResults />
       </Section>
-      <Section id="journey" label="Your treatment so far" aside={<TreatmentFacts />}>
+      <Section id="journey" label="Your treatment so far" sage={<TreatmentFacts />}>
         <TreatmentSummary />
         <Journey />
       </Section>
@@ -71,7 +74,7 @@ function NextSteps() {
 
   return (
     <ol className="next">
-      <li className="next-step" data-state={submission ? 'done' : 'todo'}>
+      <li className="next-step" data-state={submission ? 'done' : 'todo'} data-sage="step:report">
         <span className="next-marker" aria-hidden="true">
           {submission ? <Check size={13} /> : 1}
         </span>
@@ -120,7 +123,7 @@ function NextSteps() {
           )}
         </div>
       </li>
-      <li className="next-step">
+      <li className="next-step" data-sage="step:review">
         <span className="next-marker" aria-hidden="true">
           2
         </span>
@@ -135,7 +138,7 @@ function NextSteps() {
         </div>
       </li>
       {dose && (
-        <li className="next-step">
+        <li className="next-step" data-sage="step:dose">
           <span className="next-marker" aria-hidden="true">
             3
           </span>
@@ -174,13 +177,11 @@ function Updates() {
   const data = useCase();
   const submission = usePortal((s) => s.submission);
   const seenResults = usePortal((s) => s.seenResults);
-  const updates = [...data.updates].sort((a, b) => b.date.localeCompare(a.date));
+  const updates = data.updates.map((update, i) => ({ ...update, i })).sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="aside-block updates">
-      <h3 className="aside-title">Updates</h3>
-      <ul>
-        {updates.map((update) => {
+    <ul className="list updates">
+      {updates.map((update) => {
           const isRequest = update.request_id === data.request.id;
           const isResults = !isRequest && /result/i.test(update.title);
           const href = isRequest ? '#/request' : isResults ? '#/results' : null;
@@ -192,21 +193,27 @@ function Updates() {
               ? 'New'
               : null;
           return (
-            <li key={`${update.date} ${update.title}`} className="update">
-              <span className="update-date">{dayMonth(update.date)}</span>
-              {status && <span className="pill">{status}</span>}
-              {href ? (
-                <a className="update-title" href={href}>
-                  {update.title}
-                </a>
-              ) : (
-                <span className="update-title">{update.title}</span>
+            <li key={`${update.date} ${update.title}`} className="list-row update" data-sage={`update:${update.i}`}>
+              <span className="list-date">{fullDate(update.date)}</span>
+              <div className="list-main">
+                {href ? (
+                  <a className="list-name update-title" href={href}>
+                    {update.title}
+                  </a>
+                ) : (
+                  <p className="list-name">{update.title}</p>
+                )}
+                <p className="list-detail">{update.detail}</p>
+              </div>
+              {status && (
+                <span className="list-end">
+                  <span className="pill">{status}</span>
+                </span>
               )}
             </li>
           );
         })}
-      </ul>
-    </div>
+    </ul>
   );
 }
 
@@ -219,7 +226,7 @@ function NewResults() {
   const compare = latest.value > previous.value ? 'Higher than' : latest.value < previous.value ? 'Lower than' : 'The same as';
   return (
     <>
-      <figure className="said">
+      <figure className="said" data-sage="note:kleiner">
         <blockquote>“{said}”</blockquote>
         <figcaption>
           <span>
@@ -281,15 +288,15 @@ function TreatmentFacts() {
   const targets = data.vaccine.target_count;
   return (
     <dl className="facts treatment-facts">
-      <div>
+      <div data-sage="fact:status">
         <dt>Status</dt>
         <dd className="strong">{statusWords(data.vaccine.status)}</dd>
       </div>
-      <div>
+      <div data-sage="fact:diagnosis">
         <dt>Diagnosis</dt>
         <dd className="strong">{data.patient.diagnosis}</dd>
       </div>
-      <div>
+      <div data-sage="fact:targets">
         <dt>Vaccine targets</dt>
         <dd>
           <a className="link" href="#/results" onClick={goTo('results', 'immune')} aria-label={`${targets} targets: see the immune response to each`}>
@@ -314,7 +321,7 @@ function AskAbout() {
         Questions about these?
       </p>
       {offers.map((q) => (
-        <button key={q} type="button" className="offer" onClick={() => void askSerova(q, data, 'today')}>
+        <button key={q} type="button" className="offer" onClick={() => void askAssistant(q, data, 'today')}>
           {q}
         </button>
       ))}
@@ -322,7 +329,7 @@ function AskAbout() {
   );
 }
 
-/** What Serova has done for the patient today, kept where they can see it. */
+/** What Sage has done for the patient today, kept where they can see it. */
 function DoneLog() {
   const done = usePortal((s) => s.done);
   if (done.length === 0) return null;

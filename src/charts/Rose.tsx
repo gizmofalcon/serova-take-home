@@ -52,7 +52,7 @@ export function Rose() {
   const doses = dosesBy(data, day);
 
   return (
-    <div className="rose">
+    <div className="rose" data-sage="chart:rose">
       <svg className="chart rose-figure" width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Immune response to each target on ${dayMonth(day)}`}>
         <defs>
           <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -77,6 +77,7 @@ export function Rose() {
             <g
               key={target.id}
               className="rose-petal"
+              data-sage={`target:${target.gene}`}
               data-dim={(focus != null && focus >= 0 && focus !== i) || undefined}
               onPointerEnter={() => setHover(i)}
               onPointerLeave={() => setHover(null)}

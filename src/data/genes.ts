@@ -12,6 +12,8 @@ export type RnaSample = {
   group: SampleGroup;
   /** The sample holds less tumor, so tumor genes can read lower in it. */
   lowTumor: boolean;
+  /** How it was prepared, as supplied ("short-read, shallow library"); "inferred" marks details worked out from the data. */
+  note: string;
 };
 
 export type GeneIndex = {
@@ -43,6 +45,7 @@ export function indexGenes(raw: Genomics): GeneIndex {
     letter: s.id.split('-').at(-1) ?? s.id,
     group: GROUP[s.timepoint] ?? 'biopsy',
     lowTumor: /lower tumor fraction/i.test(s.method_note),
+    note: s.method_note,
   }));
   const values = raw.samples.map((s) => Float32Array.from(raw.expression[s.id]));
   const sorted = values.map((v) => Float32Array.from(v).sort());

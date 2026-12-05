@@ -43,7 +43,7 @@ export function Journey() {
   const hoverOn = (h: Hover) => ({ onPointerEnter: () => setHover(h), onPointerLeave: () => setHover(null) });
 
   return (
-    <div className="journey" ref={ref}>
+    <div className="journey" ref={ref} data-sage="chart:journey">
       {measured > 0 && (
         <div className="journey-drawing" style={{ width, height: compact ? H - 44 : H }}>
           <svg className="chart" width={width} height={compact ? H - 44 : H} aria-hidden="true">
@@ -67,7 +67,7 @@ export function Journey() {
                       </text>
                     </>
                   )}
-                  <circle className="hit" cx={sx} cy={Y} r={12} {...hoverOn({ x: sx, title: step.label, detail: weekdayDate(step.date) })} />
+                  <circle className="hit" cx={sx} cy={Y} r={12} data-sage={`milestone:${step.id}`} {...hoverOn({ x: sx, title: step.label, detail: weekdayDate(step.date) })} />
                 </g>
               );
             })}
@@ -91,7 +91,7 @@ export function Journey() {
                   <text className="j-num" x={dx} y={Y + 25}>
                     {dose.number}
                   </text>
-                  <circle className="hit" cx={dx} cy={Y} r={11} {...hoverOn({ x: dx, title: `Dose ${dose.number}`, detail })} />
+                  <circle className="hit" cx={dx} cy={Y} r={11} data-sage={`dose:${dose.id}`} {...hoverOn({ x: dx, title: `Dose ${dose.number}`, detail })} />
                 </g>
               );
             })}

@@ -47,6 +47,10 @@
   --v-wash: oklch(95.9% 0.012 162);
   --v-mist: oklch(96.2% 0.008 157.1);
   --on-deep: oklch(92.7% 0.019 162.9);
+  /* Sage's orb: deep, viridian (--v), light and mist, the cloud's four shades (and the flat mark's light-to-deep steps) */
+  --orb-deep: oklch(35% 0.06 171);
+  --orb-light: oklch(85% 0.05 165);
+  --orb-mist: oklch(97% 0.012 140);
 
   /* the logo's slate, and the muted red that only a wrong file gets */
   --slate: oklch(34.4% 0.040 230.3);
@@ -121,7 +125,8 @@
   --pad: 32px;
   --sheet-w: 340px;
   --aside-gap: 28px;
-  --aside-w: 248px;
+  /* Sage's column: a little wider where the window has room */
+  --aside-w: clamp(248px, 100vw - 1100px, 300px);
 
   /* motion, after Emil Kowalski: a strong ease-out for arrivals and presses, ease-in-out for things moving on screen,
      nothing slower than it needs to be, exits faster than entrances */

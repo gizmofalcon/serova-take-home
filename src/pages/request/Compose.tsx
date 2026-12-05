@@ -66,7 +66,7 @@ export function Compose() {
           </>
         }
       />
-      <Section id="request" aside={draft.path === 'upload' ? <ReportCheck /> : null}>
+      <Section id="request" sage={draft.path === 'upload' ? <ReportCheck /> : null}>
         <p className="instructions">{request.instructions}</p>
         <fieldset className="paths">
           <legend className="sr-only">How to send it</legend>

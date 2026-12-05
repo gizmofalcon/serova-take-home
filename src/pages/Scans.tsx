@@ -39,7 +39,7 @@ export function Scans() {
               status = <span className="pill">{statusLabel(submission.status)}</span>;
             }
             return (
-              <li key={scan.id} className="list-row">
+              <li key={scan.id} className="list-row" data-sage={`scan:${scan.id}`}>
                 <span className="list-date">{fullDate(scan.date)}</span>
                 <div className="list-main">
                   <p className="list-name">{scan.type} scan</p>

@@ -56,7 +56,7 @@ export function BloodChart({ variant }: { variant: Variant }) {
   const doses = dosesBy(data, shown?.r.date ?? data.as_of);
 
   return (
-    <div className={`blood ${variant}`} ref={ref}>
+    <div className={`blood ${variant}`} ref={ref} data-sage="chart:blood">
       {measured > 0 && (
         <div className="blood-drawing" style={{ width, height: H + axis }}>
           <svg className="chart" width={width} height={H + axis} aria-hidden="true">
@@ -142,6 +142,19 @@ export function BloodChart({ variant }: { variant: Variant }) {
             )}
 
             <rect className="hit" x={L} y={0} width={width - L - R} height={H} onPointerMove={onMove} onPointerLeave={() => setHover(null)} />
+            {/* each result can be pointed at or right-clicked on its own, for Sage */}
+            {points.map((p, i) => (
+              <circle
+                key={`hit-${p.r.date}`}
+                className="hit"
+                cx={p.x}
+                cy={p.y}
+                r={full ? 12 : 9}
+                data-sage={`blood:${p.r.date}`}
+                onPointerEnter={() => setHover(i)}
+                onPointerLeave={() => setHover(null)}
+              />
+            ))}
           </svg>
 
           {shown && (

@@ -156,7 +156,7 @@ Every rounded corner is Apple's continuous one (`corner-shape: squircle`, in bas
 - *Short and sourced.* Each answer echoes the question, gives two or three sentences from the record, and names its source.
 - *No judgements.* It never says what a result means for the patient's health. Those questions go to the care team, with an offer to add them to the questions for the case review.
 - *Acts only on a press.* It acts only through a button that names the action. Even "get the report for me" fills in the help path for the patient to check and send.
-- *Scripted, with a seam.* The answers are written, not generated: `topicOf()` matches a question to a topic, and `answer()` builds the reply from `case.json`. A language model could replace `topicOf()` and keep the guardrails.
+- *Scripted for now, with a seam for the LLM.* In this prototype the answers are written, not generated: `topicOf()` matches a question to a topic, and `answer()` builds the reply from `case.json`. The real Sage is an LLM in their place. It returns the same `Answer` (the words, their source, the place and the buttons), so it can act only through the portal's own actions, and the rules above become its tests.
 
 **The report check.**
 
@@ -204,7 +204,7 @@ The curves and durations are variables in `tokens.css`. JavaScript uses the same
 
 ## Tradeoffs
 
-- **The assistant matches words, not meaning.** A question it doesn't recognise gets an honest fallback with the offer to add it for the case review. A model would understand more, at the cost of guardrails that have to be tested.
+- **Sage is scripted only for this prototype**, so it matches words, not meaning. A question it doesn't recognise gets an honest fallback with the offer to add it for the case review.
 - **The gene table is 6 MB of JSON.** It loads only on Your profile and is ranked in the browser (about 100 ms). A real portal would serve the eight target rows and the ranks from an API.
 - **On a phone, the year line and the gene grid scroll sideways** rather than being redrawn for a narrow screen.
 - **Signing in is a demo.** There's no server: the code is always 104 287, the passkey always works, and signing out keeps this browser's copy of the record. A real portal would send the code, check it on the server, and clear the record from the device on signing out.
@@ -212,10 +212,12 @@ The curves and durations are variables in `tokens.css`. JavaScript uses the same
 
 ## Next steps
 
-- A vertical year line and a narrower gene grid for phones.
-- A dark theme: the tokens are ready for one.
-- A model behind `topicOf()`, with tests of its answers against the same rules (sourced, short, never judging).
-- Messages from the care team, so "contact you if anything else is needed" has somewhere to land.
+I spent a few hours on this, so the next step is to sit down with patients, the care team and other stakeholders to refine the direction. For now the portal does one main job: sign in, look up the results and understand them.
+
+- **Learn the range of patients**: how much they know about genes and the science, and how much they want to know. Some know a lot and want to dig in, some know little, and some would rather not look closely at all.
+- **Evolve the interface so it adapts to each of them.**
+- **Put Sage on an LLM**, with tests of its answers against the same rules: sourced, short, never judging.
+- Smaller: a vertical year line and a narrower gene grid for phones; messages from the care team, so "contact you if anything else is needed" has somewhere to land; and a dark theme, since the tokens are ready for one.
 
 ## Deploy
 

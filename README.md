@@ -103,13 +103,15 @@ Each file opens with a comment saying what it's for. Components never hold raw c
 
 ## Decisions
 
+**The look.** Calm like a piece of paper, uplifting, and free of distractions. So the page is cream with a fine paper grain, the one accent is viridian, a green that's quiet but hopeful, and nothing has sharp corners, because roundness feels friendly.
+
 **Layout.** Calm before clever:
 
 - plain navigation on the left;
 - the page in the brand's cream, with a fine paper grain (an SVG noise tile on a fixed layer, over a cream a touch lighter so the page still averages out to the brand's), and what the patient reads on smooth white panels, each under a quiet label;
 - Sage's column on the right, which holds the conversation: the care team's opening words and greeting, then a note that reads along with the section in view. The middle keeps to content.
 
-Every rounded corner is Apple's continuous one (`corner-shape: squircle`, in base.css's reset) where the browser draws it, and plain round elsewhere; circles stay circles. Controls share one rounding scaled to their size, as Apple's are: 8px for small ones (about 30px tall), 10px for buttons and fields, 12px for the sign-in's 48px controls (`--r-control-sm`, `--r-control`, `--r-control-lg`), so a field and the button under it always match. Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is in Helvetica Neue, numbers included, with tabular figures. Viridian is the one accent, and the one task gets a soft green panel rather than an alarm colour. A muted red is kept for a wrong file.
+Every rounded corner is Apple's continuous one (`corner-shape: squircle`, in base.css's reset) where the browser draws it, and plain round elsewhere; circles stay circles. Controls share one rounding scaled to their size, as Apple's are: 8px for small ones (about 30px tall), 10px for buttons and fields, 12px for the sign-in's 48px controls (`--r-control-sm`, `--r-control`, `--r-control-lg`), so a field and the button under it always match. Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is in Helvetica Neue, numbers included, with tabular figures. The one task gets a soft green panel rather than an alarm colour. A muted red is kept for a wrong file.
 
 **Charts that are calm and say only what's measured.**
 
@@ -215,7 +217,7 @@ The curves and durations are variables in `tokens.css`. JavaScript uses the same
 I spent a few hours on this, so the next step is to sit down with patients, the care team and other stakeholders to refine the direction. For now the portal does one main job: sign in, look up the results and understand them.
 
 - **Learn the range of patients**: how much they know about genes and the science, and how much they want to know. Some know a lot and want to dig in, some know little, and some would rather not look closely at all.
-- **Evolve the interface so it adapts to each of them.**
+- **Evolve the interface so it adapts to each of them.** Sage's follow mode is a first stab at this: press **Follow** in Sage's column and the orb follows your cursor, then click anything on the screen for an explanation in place, with what you can do next. The curious can dig into anything, and the page stays simple for everyone else.
 - **Put Sage on an LLM**, with tests of its answers against the same rules: sourced, short, never judging.
 - Smaller: a vertical year line and a narrower gene grid for phones; messages from the care team, so "contact you if anything else is needed" has somewhere to land; and a dark theme, since the tokens are ready for one.
 

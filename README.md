@@ -2,6 +2,8 @@
 
 **Live:** https://serova-take-home.vercel.app
 
+**Demo video (4 min):** https://github.com/gizmofalcon/serova-take-home/releases/download/v1.0/serova-demo.mp4
+
 A portal for a patient on a personalized cancer vaccine. It shows where their care stands and what changed, and lets them explore their tumor's molecular profile. It also lets them answer their care team's request for a scan report: they can upload it, or ask Serova to get it. Sage, the portal's assistant, answers questions about all of it from the record.
 
 The case is the take-home's synthetic one: Gordon Freeman, 46, osteosarcoma, as of 30 October 2026. Every number on screen comes from the take-home's files (`src/data/case.json`, and `public/data` for the gene table and the cell atlas), and nothing is typed in by hand.

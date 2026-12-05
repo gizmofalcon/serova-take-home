@@ -1,5 +1,7 @@
 # Serova, the patient portal
 
+**Live:** https://serova-take-home.vercel.app
+
 A portal for a patient on a personalized cancer vaccine. It shows where their care stands and what changed, and lets them explore their tumor's molecular profile. It also lets them answer their care team's request for a scan report: they can upload it, or ask Serova to get it. Sage, the portal's assistant, answers questions about all of it from the record.
 
 The case is the take-home's synthetic one: Gordon Freeman, 46, osteosarcoma, as of 30 October 2026. Every number on screen comes from the take-home's files (`src/data/case.json`, and `public/data` for the gene table and the cell atlas), and nothing is typed in by hand.
@@ -26,7 +28,7 @@ The portal opens on its sign-in: on a wide screen one big card, 90% of the windo
 The portal keeps what you do in this browser: the draft, your questions, what you sent. To start over, use any of these:
 
 - **Reset demo**, at the foot of the navigation (asks first). You stay signed in.
-- Open the site with `?reset` added: `http://localhost:5180/?reset`. This signs you out too.
+- Open the site with `?reset` added: https://serova-take-home.vercel.app/?reset, or `http://localhost:5180/?reset` locally. This signs you out too.
 - Clear the site's data in the browser: the `serova.portal.v1` key in localStorage, and the `serova` IndexedDB database, which holds a draft's report file.
 
 A draft can also be thrown away on its own, with **Discard draft** under the form.
@@ -218,3 +220,5 @@ The curves and durations are variables in `tokens.css`. JavaScript uses the same
 ## Deploy
 
 `npm run build` writes a static site to `dist/`. Its paths are relative, and the pages live in the URL's hash, so it works from any static host or subfolder (Netlify, Vercel, GitHub Pages, S3) with no server configuration.
+
+The live site is on Vercel, deployed from this folder with `vercel deploy --prod`. A push to GitHub doesn't deploy it.

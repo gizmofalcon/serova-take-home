@@ -9,7 +9,7 @@ import { SageLens } from '../assistant/SageLens';
 import { SageMenu } from '../assistant/SageMenu';
 import { scrollToSection, takePendingSection, type Route } from '../lib/route';
 import { useWide } from '../lib/useWide';
-import { portal, setInView, usePortal } from '../state/portal';
+import { energyOf, portal, setInView, usePortal } from '../state/portal';
 import { Nav } from './Nav';
 import { Toast } from './Toast';
 
@@ -23,9 +23,7 @@ import { Toast } from './Toast';
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const main = useRef<HTMLElement>(null);
   const wide = useWide();
-  const energy = usePortal((s) =>
-    s.assistant.reading || (s.followPin && !s.followPin.ready) ? 1 : s.assistant.note || s.followPin ? 0.55 : s.followOver ? 0.6 : s.follow ? 0.4 : s.orbPointed ? 0.35 : 0,
-  );
+  const energy = usePortal(energyOf);
 
   useLayoutEffect(() => {
     portal.set({ spotlight: null });

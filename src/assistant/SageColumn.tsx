@@ -31,7 +31,10 @@ export function SageColumn({ page }: { page: PageId }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const answering = reading !== null || note !== null;
 
-  const status = answering ? (reading ? 'Reading your record' : 'From your record') : follow ? 'Following you: click anything to ask' : 'Reading along';
+  // a status only while something is happening; at rest it's just the name. The last one stays while it folds away.
+  const status = reading ? 'Reading your record' : follow ? 'Click anything to ask' : null; // the Follow button says it's following
+  const [shownStatus, setShownStatus] = useState(status);
+  if (status && status !== shownStatus) setShownStatus(status);
 
   // the opening words condense as the page scrolls (--p, 0 to 1), from their measured height (--intro-h)
   useLayoutEffect(() => {
@@ -101,9 +104,11 @@ export function SageColumn({ page }: { page: PageId }) {
             <LiveOrb size={64} />
           </button>
         </span>
-        <div className="sage-title">
+        <div className="sage-title" data-status={status ? '' : undefined}>
           <p className="sage-name">{ASSISTANT}</p>
-          <p className="sage-status">{status}</p>
+          <p className="sage-status">
+            <span>{status ?? shownStatus}</span>
+          </p>
         </div>
         <button type="button" className="sage-follow" aria-pressed={follow} title={`Or double-click ${ASSISTANT}`} onClick={toggleFollow}>
           {follow ? 'Following' : 'Follow'}

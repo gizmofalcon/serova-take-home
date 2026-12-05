@@ -18,24 +18,13 @@ export type Fluid = {
   stop: () => void;
 };
 
-const VERTEX = `
+export const VERTEX = `
 attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
-const FRAGMENT = `
-precision highp float;
-uniform vec2 uSize;
-uniform float uTime;
-uniform float uBreath;
-uniform float uEnergy;
-uniform float uCut;
-uniform vec2 uBands[8];
-uniform vec3 uDeep;
-uniform vec3 uMid;
-uniform vec3 uLight;
-uniform vec3 uMist;
-
+/** Smooth 3D gradient noise and a three-octave fbm of it, for the orbs and the sign-in's field (pages/loginField.ts). */
+export const NOISE = `
 vec3 hash3(vec3 p) {
   p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
   return fract(sin(p) * 43758.5453) * 2.0 - 1.0;
@@ -67,6 +56,22 @@ float fbm(vec3 p) {
   }
   return sum;
 }
+`;
+
+const FRAGMENT = `
+precision highp float;
+uniform vec2 uSize;
+uniform float uTime;
+uniform float uBreath;
+uniform float uEnergy;
+uniform float uCut;
+uniform vec2 uBands[8];
+uniform vec3 uDeep;
+uniform vec3 uMid;
+uniform vec3 uLight;
+uniform vec3 uMist;
+
+${NOISE}
 
 // 1 inside one of the mark's eight stripes, 0 in the gaps between them (y runs -1 at the bottom to 1 at the top)
 float stripes(float y, float aa) {
@@ -136,7 +141,7 @@ function bands(): Float32Array {
 }
 
 /** A token's OKLCH colour as sRGB from 0 to 1, for the shader. */
-function rgbOf(element: Element, token: string, fallback: [number, number, number]): [number, number, number] {
+export function rgbOf(element: Element, token: string, fallback: [number, number, number]): [number, number, number] {
   const m = getComputedStyle(element).getPropertyValue(token).match(/oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)/);
   if (!m) return fallback;
   const [L, C, h] = [Number(m[1]) / 100, Number(m[2]), (Number(m[3]) * Math.PI) / 180];
@@ -167,6 +172,9 @@ function advance(now: number) {
   sage.time += dt * (1 + 1.6 * sage.energy);
 }
 
+/** How stirred Sage is just now, from 0 to 1, for anything else that moves with its mood (the sign-in's field). */
+export const sageEnergy = () => sage.energy;
+
 /** How stirred every orb is, from 0 (at rest) to 1 (reading): it eases there rather than jumping. */
 export function setSageEnergy(target: number) {
   sage.target = target;
@@ -179,7 +187,7 @@ function breathAt(seconds: number): number {
   return phase < 0.4 ? ease(phase / 0.4) : 1 - ease((phase - 0.4) / 0.6);
 }
 
-function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
+export function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);

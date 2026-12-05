@@ -35,6 +35,8 @@ export type PortalState = {
   restoring: boolean;
   submission: Submission | null;
   seenResults: boolean;
+  /** Signed in, in this browser (state/session.ts): the portal shows; otherwise the sign-in screen. */
+  signedIn: boolean;
   /** Sage: whether its sheet is open (on a phone), the question it's reading, and its answer. */
   assistant: { open: boolean; reading: string | null; note: ActiveNote | null };
   /** The section being read, which Sage's column reads along with. */
@@ -62,7 +64,7 @@ export type PortalState = {
 
 const STORAGE_KEY = 'serova.portal.v1';
 
-type Kept = Pick<PortalState, 'questions' | 'done' | 'draft' | 'submission' | 'seenResults'> & { file: FileMeta | null };
+type Kept = Pick<PortalState, 'questions' | 'done' | 'draft' | 'submission' | 'seenResults' | 'signedIn'> & { file: FileMeta | null };
 
 function fresh(): PortalState {
   return {
@@ -74,6 +76,7 @@ function fresh(): PortalState {
     restoring: false,
     submission: null,
     seenResults: false,
+    signedIn: false,
     assistant: { open: false, reading: null, note: null },
     inView: null,
     follow: false,
@@ -111,6 +114,7 @@ function revive(): PortalState {
     },
     submission: kept.submission ?? null,
     seenResults: kept.seenResults === true,
+    signedIn: kept.signedIn === true,
     lostFile: kept.file ?? null,
     restoring: Boolean(kept.file),
   };
@@ -131,6 +135,11 @@ export const portal = createStore<PortalState>(revive());
 
 export const usePortal = <S>(select: (state: PortalState) => S): S => useStore(portal, select);
 
+/** How stirred Sage's orbs are, from 0 (at rest) to 1: most while reading, less with an answer or a card open, and a
+    little while following or pointed at. */
+export const energyOf = (s: PortalState): number =>
+  s.assistant.reading || (s.followPin && !s.followPin.ready) ? 1 : s.assistant.note || s.followPin ? 0.55 : s.followOver ? 0.6 : s.follow ? 0.4 : s.orbPointed ? 0.35 : 0;
+
 /** What's kept in this browser right now, which another tab may have changed since this one loaded. */
 function storedSubmission(): Submission | null {
   try {
@@ -150,6 +159,7 @@ portal.subscribe(() => {
     draft: s.draft,
     submission: s.submission,
     seenResults: s.seenResults,
+    signedIn: s.signedIn,
     file: s.attachment?.meta ?? s.lostFile,
   };
   const json = JSON.stringify(kept);
@@ -431,8 +441,22 @@ export const markResultsSeen = () => {
   if (!portal.get().seenResults) portal.set({ seenResults: true });
 };
 
-/** Starts the demo over: the case as supplied, nothing drafted, nothing sent. */
+/* ---------- signing in ---------- */
+
+export const signIn = () => portal.set({ signedIn: true });
+
+/** Signs out: Sage stops what it's doing, and the sign-in screen shows. What was drafted or sent stays for next time. */
+export function signOut() {
+  setFollow(false);
+  portal.set({ signedIn: false, assistant: { open: false, reading: null, note: null } });
+  setLens(null);
+  window.scrollTo({ top: 0 });
+}
+
+/** Starts the demo over: the case as supplied, nothing drafted, nothing sent. It keeps you signed in, so trying the
+    other path doesn't mean signing in again (opening the site with ?reset signs out too). */
 export async function resetDemo() {
+  const { signedIn } = portal.get();
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -440,7 +464,7 @@ export async function resetDemo() {
   }
   written = '';
   await forgetFile();
-  portal.set(fresh());
+  portal.set({ ...fresh(), signedIn });
   navigate('today');
   window.scrollTo({ top: 0 });
 }

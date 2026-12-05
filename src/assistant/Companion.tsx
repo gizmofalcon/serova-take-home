@@ -51,7 +51,7 @@ export function Companion({ page }: { page: PageId }) {
     if (!follow) return;
     let current: Element | null = null;
     let timer = 0;
-    const thingAt = (el: Element | null) => (!el || el.closest('.sage, .companion-card, .sage-menu, .lens-switcher, .nav') ? null : el.closest('[data-sage]'));
+    const thingAt = (el: Element | null) => (!el || el.closest('.sage, .companion-card, .sage-menu, .nav') ? null : el.closest('[data-sage]'));
     const consider = (thing: Element | null) => {
       if (thing === current) return;
       current = thing;
@@ -67,7 +67,7 @@ export function Companion({ page }: { page: PageId }) {
     const onScroll = () => consider(thingAt(document.elementFromPoint(pointer.current.x, pointer.current.y)));
     const onClick = (event: MouseEvent) => {
       const el = event.target as Element;
-      if (el.closest('.sage, .companion-card, .sage-menu, .lens-switcher')) return;
+      if (el.closest('.sage, .companion-card, .sage-menu')) return;
       const thing = thingAt(el);
       if (!thing) return unpin(); // the navigation still works
       event.preventDefault();

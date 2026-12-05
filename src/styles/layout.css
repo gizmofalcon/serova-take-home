@@ -16,7 +16,7 @@
   top: var(--s-4);
   z-index: 60;
   padding: 8px 12px;
-  border-radius: var(--r-button);
+  border-radius: var(--r-control);
   background: var(--ink);
   color: var(--paper);
   transform: translateY(-200%);
@@ -85,9 +85,10 @@
   margin-left: 8px;
   padding: 0 6px;
   border-radius: 10px;
-  background: var(--v-wash);
-  color: var(--v-ink);
-  font: 12px/1 var(--sans);
+  /* a step deeper than the chips on white panels, so it still shows on the cream paper; the number deep and medium */
+  background: var(--v-pale);
+  color: var(--v-deep);
+  font: 500 12px/1 var(--sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   animation: count-in 360ms var(--ease-out);
@@ -118,9 +119,14 @@
   border-radius: 3px;
   background: var(--glaze);
 }
+.nav-actions {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+}
 .reset {
   position: relative;
-  margin-top: var(--s-3);
 }
 .reset-button {
   font-size: var(--text-cap);
@@ -453,6 +459,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--key, var(--v-deep));
 }
 /* the record's updates, newest first, in the middle of Today: the title links where there's somewhere to go */
@@ -673,7 +680,7 @@ a.update-title {
     align-items: center;
     gap: 4px var(--s-4);
   }
-  .reset {
+  .nav-actions {
     margin: 0 0 0 auto;
   }
   .page {

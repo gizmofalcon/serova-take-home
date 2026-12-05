@@ -435,7 +435,7 @@
 }
 .warning {
   padding: 12px 14px;
-  border-radius: var(--r-field);
+  border-radius: var(--r-control);
   background: var(--rouge-wash);
   color: var(--rouge-ink);
   font-size: var(--text-small);

@@ -14,6 +14,26 @@
   --faint: oklch(70.2% 0.010 161.2);
   --tab-text: oklch(48% 0.014 165);
 
+  /* the page's paper: a fine warm grain (an SVG noise tile, 300px, about 400 bytes) over a cream a touch lighter than
+     --page, so the page still averages out to --page. White panels stay smooth on it, like cards on paper. */
+  --paper-under: oklch(98.2% 0.007 95);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .16 .2 0 0 0 -.056'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* the sign-in's background (pages/loginField.ts): Sage's cloud in the colours of the painting it replaced, sky and
+     cloud, the lake and the hills, the flowers, each at the green button's chroma (--v's 0.084) so the background is
+     exactly as colourful as the UI, with its own lightness and hue. The cloud stays near white. --photo-sky shows
+     while it starts. */
+  --photo-sky: oklch(71.8% 0.084 232.6);
+  --field-sky: oklch(71.8% 0.084 232.6);
+  --field-sky-light: oklch(78.5% 0.084 231.2);
+  --field-cloud: oklch(93.7% 0.018 223.6);
+  --field-lake: oklch(65.7% 0.084 203.8);
+  --field-green: oklch(42.8% 0.084 168.7);
+  --field-leaf: oklch(66% 0.084 124.4);
+  --field-gold: oklch(82.2% 0.084 81.9);
+  --field-orange: oklch(70.3% 0.084 56.8);
+  --field-poppy: oklch(61.5% 0.084 36.5);
+
   /* surfaces, in the scheme's own steps, so a hover is one step darker rather than a white or black veil. The warm
      ones sit on the cream page; the cool ones inside white panels. */
   --cream-2: oklch(94.6% 0.009 92);
@@ -111,8 +131,12 @@
   --s-9: 120px;
 
   /* shape */
-  --r-button: 7px;
-  --r-field: 8px;
+  /* controls (buttons, fields, the code's boxes) share one rounding, larger for larger controls as Apple's are, so the
+     continuous corner reads at every size and a field and the button under it always match: small for about 30px
+     tall, regular for 36 to 40px, large for 48px and up */
+  --r-control-sm: 8px;
+  --r-control: 10px;
+  --r-control-lg: 12px;
   --r-card: 10px;
   --r-panel: 18px;
   --r-chip: 999px;

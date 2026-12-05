@@ -11,18 +11,22 @@ It's written for the person opening it after a message that says "new results": 
 ```bash
 npm install
 npm run dev        # http://localhost:5180
-npm test           # 54 tests of the rules, the report reader, Sage's answers and explanations, the gene ranks and the definitions
+npm test           # 57 tests of the rules, the report reader, Sage's answers and explanations, the gene ranks, the definitions and the sign-in code
 npm run build      # a static site in dist/, which works from any folder or host
 ```
 
 Node 20 or newer.
 
+## Sign in
+
+The portal opens on its sign-in: on a wide screen one big card, 90% of the window each way, over a slowly flowing background drawn like the cloud inside Sage's orb, in a painted landscape's colours. Serova's name and "Personalized cancer care platform" sign off at the card's foot. On a smaller screen there's no background and the card is the whole screen. Sage's orb starts as Serova's mark and comes alive, then the sign-in rises in under it (any key or press skips ahead; it plays once a session). Gordon's email is filled in. Press **Send me a code**, then type **104 287** or press **Fill it in**. Or press **Sign in with a passkey**. A wrong code says so and stays in the boxes, selected, so the next digit starts again. Signing in, the orb settles in the middle over "Signing you in", then flies into Sage's column as the portal appears around it. The portal remembers that you're signed in; **Sign out** is at the foot of the navigation. A link into the portal survives signing in: `#/results` opens on Results.
+
 ## Try both paths, and reset
 
 The portal keeps what you do in this browser: the draft, your questions, what you sent. To start over, use any of these:
 
-- **Reset demo**, at the foot of the navigation (asks first).
-- Open the site with `?reset` added: `http://localhost:5180/?reset`.
+- **Reset demo**, at the foot of the navigation (asks first). You stay signed in.
+- Open the site with `?reset` added: `http://localhost:5180/?reset`. This signs you out too.
 - Clear the site's data in the browser: the `serova.portal.v1` key in localStorage, and the `serova` IndexedDB database, which holds a draft's report file.
 
 A draft can also be thrown away on its own, with **Discard draft** under the form.
@@ -56,6 +60,7 @@ On a phone there's no column: the greeting and the orb top Today, the orb flies 
 
 ## What's in it
 
+- **Signing in**: one card over a flowing background, signed by Serova and what it is, then no password. A six-digit code by email, in six boxes that take a paste and sign in on the sixth digit, or a passkey. The code step says where the code went (the email, masked) and how long it works, and another can be sent after 30 seconds. Both steps end with who can see the record. Each wait says what it's waiting for, with Sage's mark scanning and its orb stirring, and the orb carries on into the portal.
 - **Today**:
   - In Sage's column (on a phone, at the top of the page): Sage's orb, breathing slowly, a greeting, then the care team's voice: the results are in, who reviews them and when, and how much is asked of you ("just one thing", or once it's sent, nothing more).
   - **Updates**, newest first: the request (with its live status), the October results (marked new until you've opened them) and Dose 6.
@@ -82,14 +87,14 @@ React 19, TypeScript and Vite. The only runtime dependencies are React and React
 ```
 src/
   data/        the case files: types, loaders, and readings of them (genes.ts ranks genes, cells.ts folds cell types into families)
-  state/       request.ts: the request rules as pure functions. portal.ts: the one store (questions, draft, what was sent) and its actions
+  state/       request.ts: the request rules as pure functions. portal.ts: the one store (signed in, questions, draft, what was sent) and its actions. session.ts: the demo's sign-in code
   assistant/   answer.ts: Sage's answers to questions; explain.ts: what it says about a thing on the page and each section's line. SageColumn is its column, Panel its answers (and the sheet on a phone), SageMenu the right-click menu, SageLens the ring, Orb and LiveOrb its orbs (drawn live by fluid.ts), SageFab the phone button; name.ts holds the name
   charts/      one file per drawing: Journey, Rose, BloodChart, ImmuneMultiples, GeneGrid, GeneRanks, GeneLookup, CellMap
-  pages/       Today, Results, Profile, Scans, CareTeam, and request/ (Compose, ReportCheck, Review, Sent)
+  pages/       Login, Today, Results, Profile, Scans, CareTeam, and request/ (Compose, ReportCheck, Review, Sent)
   components/  the shell, navigation, section, popover, tooltip, toast, logo and icons
   lib/         dates, numbers, the hash router, the store, motion, the PDF reader, the file keeper
-  styles/      tokens.css (every colour, size and curve), then base, layout, controls, charts, assistant, request
-tests/         request rules, the PDF reader, the assistant, gene ranks and gaps
+  styles/      tokens.css (every colour, size and curve), then base, layout, controls, charts, assistant, request, login
+tests/         request rules, the PDF reader, the assistant, gene ranks and gaps, the sign-in code
 ```
 
 Each file opens with a comment saying what it's for. Components never hold raw colours. They use the tokens, and SVG gets its colours through classes.
@@ -99,10 +104,10 @@ Each file opens with a comment saying what it's for. Components never hold raw c
 **Layout.** Calm before clever:
 
 - plain navigation on the left;
-- the page in the brand's cream, with what the patient reads on white panels, each under a quiet label;
+- the page in the brand's cream, with a fine paper grain (an SVG noise tile on a fixed layer, over a cream a touch lighter so the page still averages out to the brand's), and what the patient reads on smooth white panels, each under a quiet label;
 - Sage's column on the right, which holds the conversation: the care team's opening words and greeting, then a note that reads along with the section in view. The middle keeps to content.
 
-Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is in Helvetica Neue, numbers included, with tabular figures. Viridian is the one accent, and the one task gets a soft green panel rather than an alarm colour. A muted red is kept for a wrong file.
+Every rounded corner is Apple's continuous one (`corner-shape: squircle`, in base.css's reset) where the browser draws it, and plain round elsewhere; circles stay circles. Controls share one rounding scaled to their size, as Apple's are: 8px for small ones (about 30px tall), 10px for buttons and fields, 12px for the sign-in's 48px controls (`--r-control-sm`, `--r-control`, `--r-control-lg`), so a field and the button under it always match. Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is in Helvetica Neue, numbers included, with tabular figures. Viridian is the one accent, and the one task gets a soft green panel rather than an alarm colour. A muted red is kept for a wrong file.
 
 **Charts that are calm and say only what's measured.**
 
@@ -120,14 +125,27 @@ Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is
 - *Always a way back.* A draft can be continued from Today, or discarded after a confirmation.
 - *What's not known is said.* The latest scan's findings aren't available yet, and the page says so.
 
+**Signing in.**
+
+- *Nothing to remember.* A code by email or a passkey, never a password: someone tired from treatment shouldn't be kept from their results by a password they've forgotten.
+- *Say where, and for how long.* The code step names the email it went to, masked, and says the code works for 10 minutes. Another can be sent after 30 seconds, and the wait is shown. A wrong code is the code's fault in the wording, never the patient's.
+- *Private first.* Both steps end with who can see the record, by a lock.
+- *One card, framed by something alive.* The sign-in is a single card of the portal's cream paper, 90% of the window each way. Behind it, the cloud inside Sage's orb is spread across the window (`pages/loginField.ts`, sharing the orb's noise and mood), in the colours of a painted landscape, each at the green button's chroma (OKLCH 0.084) so it's exactly as colourful as the UI: sky and cloud above, lake and hills through the middle, flowers below, the edges drifting. It's drawn at a third of the resolution and 30 frames a second, and flows a little faster while signing in. Where WebGL isn't available the painting itself shows (`public/images/meadow.webp`, fetched only then). Under 1100px there's no background at all, and the card is the screen.
+- *Signed by Serova.* The card ends with Serova's name and "Personalized cancer care platform", over the demo's note.
+- *No empty strip.* The portal keeps room for a scroll bar so its pages don't shift (`scrollbar-gutter: stable`); the sign-in, which doesn't scroll, drops it while it's alone and takes it back the moment signing in begins, so the portal drawing underneath is laid out as it will stay.
+- *The orb arrives as the mark.* Sage's orb starts with only Serova's stripes (`cut` 1) and fills them in to the living cloud (`awaken` on `LiveOrb`), then rises, and the sign-in rises in a line at a time once it has cleared. It plays once a session (sessionStorage), skips on any key or press, and after signing out the screen just fades in.
+- *One orb, start to finish.* Signing in, the form folds away and the orb returns to the middle, stirring, over "Signing you in". Then it flies to its place in the portal, lifting first and gliding in as it shrinks, while the screen clears around it. On a wide screen it lands at the top of Sage's column; on a phone, in the orb above Today's greeting or the Sage button. The orb it lands on waits hidden (`data-arriving`) and every orb shares one clock, so the hand-over doesn't show.
+- *No empty frame.* The portal draws underneath while "Signing you in" shows, so its long first frame is hidden. The flight starts from the first frame after that, uses the Web Animations API on transforms (smooth even when the page is busy), and the screen goes when the flight has landed.
+- *Keyboard and phone.* The email field takes the focus on a wide screen only, so a phone's keyboard doesn't cover the screen before anything is read.
+
 **Sage, the assistant.**
 
 - *A word, not a person.* It's called Sage rather than a person's name, so it can't be mistaken for someone on the care team. The name is in one place, `assistant/name.ts`.
 - *At rest, alive.* On Today it waits above the greeting as a live orb, the way voice assistants show they're there: a sphere of slowly turning viridian cloud with Serova's stripes as faint slices through it, breathing at six breaths a minute (four seconds in, six out). It stirs when pointed at, and more while its panel is open or reading. It's a small WebGL shader (`assistant/fluid.ts`, no library); where WebGL isn't available, the flat mark breathes instead.
 - *Into its column.* As the page scrolls it lifts off, holds its height while the page scrolls away under it, and lands in the orb at the top of Sage's column. Every orb shares one clock, so the hand-over doesn't show. Scrolling back lifts it out again. On a phone it lands in the floating Sage button instead.
 
-- *Reading along.* Sage's column is the page's right margin, so it never covers the page. Each section hands it a note through a portal (`components/Section.tsx`): Sage's line about the section (`sectionSummary` in `assistant/explain.ts`) and whatever helps with it, like the updates, the dot-size key, the cell filters or the report check. On a phone the notes follow their panels instead.
-- *Ask about anything you can see.* Things Sage can explain are marked in the page (`data-sage="blood:2026-10-23"`, `"target:NF1"`, `"gene:…:…"` and so on), and `explain()` answers about them from the record, like its answers to typed questions. The ring (`SageLens.tsx`) marks the thing while the answer is open.
+- *Reading along.* Sage's column is the page's right margin, so it never covers the page. Its header says only its name at rest; a status opens under it only while it's reading or following. Each section hands it a note through a portal (`components/Section.tsx`): Sage's line about the section (`sectionSummary` in `assistant/explain.ts`) and whatever helps with it, like the updates, the dot-size key, the cell filters or the report check. On a phone the notes follow their panels instead.
+- *Ask about anything you can see.* Things Sage can explain are marked in the page (`data-sage="blood:2026-10-23"`, `"target:NF1"`, `"gene:…:…"` and so on), and `explain()` answers about them from the record, like its answers to typed questions. The ring (`SageLens.tsx`) marks the thing while the answer is open. Its corners follow the thing's own, 5px out, so around a panel it runs parallel to the panel's edge (18px corners take a 23px ring); square things get the card's corners, small ones a circle.
 - *Follow mode* (`assistant/Companion.tsx`). The orb shrinks and follows the cursor a little behind it, so it never covers what you point at. Nothing is said until you click: pointing only rings the thing and stirs the orb. A click opens a card on the thing, which stays put so its buttons can be reached; anything that moves the conversation on sends it to Sage's column, and the orb flies home to its place there.
 - *Working it out.* Sage reads before it answers: the orb stirs faster, its mark scans, and it says what it's reading. Then the answer arrives a word at a time behind a little blur, and its buttons once the words are in. Answers in Sage's column arrive the same way.
 - *Answers in place.* An answer replaces the reading note until it's closed (× or Escape). When the answer lives on another page, it offers "Show me" rather than moving you.
@@ -164,7 +182,8 @@ Headings are in Iowan Old Style, with Serova's own mark beside the name. Text is
 - *The sheet* (on a phone) slides up on the drawer curve and leaves faster.
 - *Sage's orb* breathes on a sine curve and its cloud turns slowly, quickening smoothly (never jumping) when Sage is busy. Its flight follows the scroll, so it stops and reverses with it, and it pauses once it has landed. The button opens out from its mark in 280 ms and closes faster.
 - *Hover* effects apply only with a real pointer.
-- *Reduced motion* keeps only opacity: the orb is drawn once and keeps still, fading as you scroll while the button fades in.
+- *Signing in*: the orb's moves are 640 ms on ease-in-out, since they cross the screen; the sign-in's lines rise in 55 ms apart. The orb's flight into the portal is 760 ms, with its rise and its glide on different curves so it travels in an arc.
+- *Reduced motion* keeps only opacity: the orb is drawn once and keeps still, fading as you scroll while the button fades in. On the sign-in the picture keeps still, the orb doesn't travel, and signing in fades into the portal.
 
 The curves and durations are variables in `tokens.css`. JavaScript uses the same curve, from `lib/motion.ts`, for the one tween CSS can't do.
 
@@ -179,12 +198,14 @@ The curves and durations are variables in `tokens.css`. JavaScript uses the same
 - Body text meets 4.5:1 contrast.
 - Focus is always visible, including on a field with an error.
 - Dates never break across lines.
+- Signing in: the code's six boxes are one labelled field, described by where the code went, so a paste or a phone's code suggestion fills it. Errors are announced; so are a new code being sent and "Signing you in", but not the countdown. The arrival skips on any key, and the sign-in is inert until it shows. The picture is decorative (empty alt); the name and the line say what the portal is.
 
 ## Tradeoffs
 
 - **The assistant matches words, not meaning.** A question it doesn't recognise gets an honest fallback with the offer to add it for the case review. A model would understand more, at the cost of guardrails that have to be tested.
 - **The gene table is 6 MB of JSON.** It loads only on Your profile and is ranked in the browser (about 100 ms). A real portal would serve the eight target rows and the ranks from an API.
 - **On a phone, the year line and the gene grid scroll sideways** rather than being redrawn for a narrow screen.
+- **Signing in is a demo.** There's no server: the code is always 104 287, the passkey always works, and signing out keeps this browser's copy of the record. A real portal would send the code, check it on the server, and clear the record from the device on signing out.
 - **Nothing is sent anywhere.** Sending changes only this browser's copy, as the rules ask: the request's status and response change, and nothing else in the record does.
 
 ## Next steps

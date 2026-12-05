@@ -1,8 +1,11 @@
 /* The ground everything stands on: a reset, the type styles every page uses, focus, and the two entrance animations. */
+/* Every rounded corner is Apple's continuous one (a squircle) where the browser draws them, and the plain round one
+   elsewhere. A circle stays a circle: each border-radius: 50% sits beside corner-shape: round. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  corner-shape: squircle;
 }
 
 html {
@@ -21,6 +24,17 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-kerning: normal;
+}
+
+/* the page's paper, on a fixed layer under everything: the grain holds still as the page scrolls (nothing to repaint),
+   and the sign-in screen's paper, fixed the same way, lines up with it exactly */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--paper-under) var(--paper-grain) 0 0 / 300px;
 }
 
 h1,

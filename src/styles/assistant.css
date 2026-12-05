@@ -45,6 +45,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
+  corner-shape: round;
   transition: scale var(--dur-press) var(--ease-out);
 }
 .sage-orb .live-orb {
@@ -65,6 +66,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
+  corner-shape: round;
   pointer-events: none;
 }
 .companion .live-orb {
@@ -135,6 +137,14 @@
 .sage-title {
   flex: 1;
   min-width: 0;
+  display: grid;
+  grid-template-rows: auto 0fr;
+  transition: grid-template-rows 220ms var(--ease-out);
+}
+/* a status only while something is happening (reading, following); at rest the name sits alone, level with the orb,
+   and the status opens and closes under it rather than jumping in */
+.sage-title[data-status] {
+  grid-template-rows: auto 1fr;
 }
 .sage-name {
   font: 400 19px/1.1 var(--serif);
@@ -142,10 +152,21 @@
   color: var(--ink);
 }
 .sage-status {
-  margin-top: 3px;
+  min-height: 0;
+  overflow: hidden;
   font-size: var(--text-cap);
   line-height: var(--lh-cap);
   color: var(--body);
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out);
+}
+.sage-title[data-status] .sage-status {
+  opacity: 1;
+  transition-delay: 60ms;
+}
+.sage-status span {
+  display: block;
+  padding-top: 3px;
 }
 .sage-follow {
   flex: none;
@@ -605,6 +626,7 @@
   inset: 0;
   z-index: 25;
   border-radius: 50%;
+  corner-shape: round;
   transform-origin: 50% 50%;
   will-change: transform;
   transition: scale var(--dur-press) var(--ease-out);
@@ -695,12 +717,14 @@
   white-space: nowrap;
 }
 
-/* ---------- the ring around what Sage is talking about ---------- */
+/* ---------- the ring around what Sage is talking about (SageLens.tsx places it and sets its corners) ---------- */
 .sage-lens {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 26;
+  border: 1.5px solid var(--v);
+  box-shadow: 0 0 0 4px var(--v-wash);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--dur-hover) var(--ease-out);
@@ -708,124 +732,17 @@
 .sage-lens[data-state='on'] {
   opacity: 1;
 }
+/* a small thing's ring is a circle, and stays one */
+.sage-lens[data-round] {
+  corner-shape: round;
+}
 .sage-lens.glide {
   transition:
     opacity var(--dur-hover) var(--ease-out),
     transform 200ms var(--ease-out),
     width 200ms var(--ease-out),
     height 200ms var(--ease-out),
-    border-radius 200ms var(--ease-out),
-    clip-path 200ms var(--ease-out);
-}
-/* ring: an outline with a soft halo */
-.sage-lens[data-style='ring'] {
-  border: 1.5px solid var(--v);
-  box-shadow: 0 0 0 4px var(--v-wash);
-}
-/* corners: four viewfinder corners, nothing covered */
-.lens-corner {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 0 solid var(--v);
-}
-.lens-corner.tl {
-  left: 0;
-  top: 0;
-  border-width: 2px 0 0 2px;
-  border-top-left-radius: 4px;
-}
-.lens-corner.tr {
-  right: 0;
-  top: 0;
-  border-width: 2px 2px 0 0;
-  border-top-right-radius: 4px;
-}
-.lens-corner.bl {
-  left: 0;
-  bottom: 0;
-  border-width: 0 0 2px 2px;
-  border-bottom-left-radius: 4px;
-}
-.lens-corner.br {
-  right: 0;
-  bottom: 0;
-  border-width: 0 2px 2px 0;
-  border-bottom-right-radius: 4px;
-}
-/* wash: a highlighter's tint, multiplied in so the ink underneath stays sharp */
-.sage-lens[data-style='wash'] {
-  background: var(--v-pale);
-  mix-blend-mode: multiply;
-}
-/* spotlight: the rest of the page fades back towards the cream */
-.sage-lens[data-style='spotlight'] {
-  box-shadow: 0 0 0 200vmax color-mix(in oklch, var(--page) 72%, transparent);
-}
-/* focus: the rest of the thing's panel fades back towards the white (SageLens.tsx cuts it to the panel) */
-.sage-lens[data-style='focus'] {
-  box-shadow: 0 0 0 200vmax color-mix(in oklch, var(--paper) 74%, transparent);
-}
-/* thread: a fine outline, and a line to Sage's words */
-.sage-lens[data-style='thread'] {
-  border: 1.25px solid var(--v);
-}
-.sage-thread {
-  position: fixed;
-  inset: 0;
-  z-index: 26;
-  width: 100vw;
-  height: 100vh;
-  overflow: visible;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur-hover) var(--ease-out);
-}
-.sage-thread[data-state='on'] {
-  opacity: 1;
-}
-.sage-thread path {
-  fill: none;
-  stroke: var(--v);
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  opacity: 0.65;
-}
-.sage-thread circle {
-  fill: var(--v);
-}
-
-/* only while comparing the lens styles (?lens): a switcher at the bottom of the window */
-.lens-switcher {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  z-index: 55;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 5px 5px 14px;
-  border-radius: var(--r-chip);
-  background: var(--paper);
-  box-shadow: var(--shadow-pop);
-  translate: -50% 0;
-}
-.lens-switcher-label {
-  margin-right: 6px;
-  font-size: var(--text-cap);
-  color: var(--body);
-}
-.lens-switcher button {
-  height: 30px;
-  padding: 0 12px;
-  border-radius: var(--r-chip);
-  font-size: var(--text-cap);
-  color: var(--ink);
-  transition: background-color var(--dur-hover) var(--ease-out);
-}
-.lens-switcher button[aria-checked='true'] {
-  background: var(--v-deep);
-  color: var(--on-deep);
+    border-radius 200ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -1,0 +1,592 @@
+/* Signing in (Login.tsx). On a wide window the painting (LoginArt.tsx) fills the screen and the sign-in is one big
+   card in front of it, 90% of the window each way, so the painting frames it. In the card: Sage's orb, the sign-in,
+   and at its foot Serova's name and tagline over the demo's note. Under 1100px there's no painting: the card is the
+   whole screen, on the cream paper.
+
+   - data-phase: intro (the orb alone in the middle, coming alive), form, or entering (the form folded away, the orb
+     back in the middle over "Signing you in").
+   - data-intro: how it arrived, full (first time in a session) or quick, then done once it has.
+   - data-flying: the hand-over, as the orb flies into the portal and this screen clears around it.
+
+   Everything that travels is a transform; with reduced motion nothing travels and the painting keeps still. */
+.login {
+  --orb: 96px; /* set by Login.tsx to the orb's size */
+  --band: 5dvh; /* how far below the window's top the card begins */
+  /* where the orb sits in the card while the sign-in shows: high enough that the orb and the first step sit in the
+     middle of the card above its foot, and the same for every step, so nothing moves when the step changes */
+  --stage-top: max(36px, calc(45dvh - 350px));
+  /* the window's middle, a little high for the words under the orb */
+  --middle: calc(50dvh - 24px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+/* The portal keeps room for a scroll bar at all times (base.css), so its pages don't shift as they grow long enough to
+   scroll. The sign-in never scrolls on a wide screen, so while it's alone it doesn't keep that room: there's no empty
+   strip beside the painting. From the moment signing in begins the room is back, so the portal drawing underneath is
+   laid out as it will stay, and nothing shifts when this screen goes. */
+html:has(.login:not([data-leaving])) {
+  scrollbar-gutter: auto;
+}
+/* signed in: it lies over the portal while the portal draws, then clears. It's the window's full width (100vw, not
+   inset: 0), so the scroll bar the portal brings with it doesn't move it. */
+.login[data-leaving] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 80;
+  pointer-events: none;
+}
+/* the cream paper, behind everything: what a small screen shows, and what's left as the painting clears */
+.login-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  /* the page's paper, fixed to the window like the page's own, so the grain doesn't move as this screen clears */
+  background: var(--paper-under) var(--paper-grain) 0 0 / 300px fixed;
+  transition: opacity 560ms var(--ease-in-out);
+}
+.login[data-flying] .login-backdrop {
+  opacity: 0;
+}
+
+/* ---------- behind the card: Sage's cloud in a painting's colours (loginField.ts), or the painting itself where
+   WebGL isn't, filling the window (its full width, for the same reason) ---------- */
+.login-art {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--photo-sky);
+  transition: opacity 520ms var(--ease-in-out);
+}
+.login-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: fade 1000ms var(--ease-out) backwards;
+}
+/* the page's paper grain over it, so it reads as painted and printed rather than lit */
+.login-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper-grain) 0 0 / 300px;
+  pointer-events: none;
+}
+.login-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform-origin: 60% 60%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+  /* it breathes very slowly: a few percent over half a minute */
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.login-photo[data-loaded] {
+  opacity: 1;
+}
+/* arriving: it settles from a little larger, then breathes */
+.login[data-intro='full'] .login-photo {
+  animation:
+    settle 2600ms var(--ease-out) backwards,
+    drift 26s ease-in-out 2600ms infinite alternate;
+}
+@keyframes settle {
+  from {
+    scale: 1.06;
+  }
+}
+@keyframes drift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.035;
+  }
+}
+.login[data-intro='quick'] .login-art {
+  animation: fade 420ms var(--ease-out) backwards;
+}
+.login[data-flying] .login-art {
+  opacity: 0;
+}
+
+/* ---------- the card ---------- */
+.login-card {
+  position: relative;
+  width: 90vw;
+  height: 90dvh;
+  border-radius: 28px;
+}
+/* arriving: the card rises into place over the painting */
+.login[data-intro='full'] .login-card {
+  animation: card-in 800ms var(--ease-out) 120ms backwards;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+/* the card's paper, on a layer of its own, so it can clear while the orb flies out of it */
+.login-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--paper-under) var(--paper-grain) 0 0 / 300px fixed;
+  box-shadow:
+    0 0 0 1px oklch(23.7% 0.015 166.2 / 0.06),
+    0 2px 6px -2px oklch(25% 0.04 240 / 0.18),
+    0 40px 90px -30px oklch(25% 0.05 240 / 0.45);
+  transition: opacity 560ms var(--ease-in-out);
+}
+.login[data-flying] .login-paper {
+  opacity: 0;
+}
+/* what's in the card; on a short window it scrolls, inside the card */
+.login-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-radius: inherit;
+}
+.login[data-flying] .login-body {
+  overflow: visible;
+}
+
+/* ---------- in the card: the orb, then the sign-in ---------- */
+.login-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--stage-top) var(--s-5) var(--s-5);
+}
+.login-orb {
+  position: relative;
+  flex: none;
+  width: var(--orb);
+  height: var(--orb);
+  transition: transform 640ms var(--ease-in-out);
+}
+.login[data-phase='intro'] .login-orb,
+.login[data-phase='entering'] .login-orb {
+  transform: translateY(calc(var(--middle) - var(--orb) / 2 - var(--band) - var(--stage-top)));
+}
+.login-orb-x,
+.login-orb-y,
+.login-orb-s,
+.login-orb .live-orb {
+  width: 100%;
+  height: 100%;
+}
+.login[data-intro='full'] .login-orb-s {
+  animation: orb-in 900ms var(--ease-out) backwards;
+}
+.login[data-intro='quick'] .login-orb-s {
+  animation: fade 420ms var(--ease-out) backwards;
+}
+@keyframes orb-in {
+  from {
+    opacity: 0;
+    scale: 0.88;
+  }
+}
+/* "Signing you in", under the orb in the middle */
+.login-status {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 22px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--body);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+}
+.login[data-phase='entering'] .login-status {
+  opacity: 1;
+  transition-delay: 260ms;
+}
+.login[data-flying] .login-status {
+  opacity: 0;
+  transition-duration: 160ms;
+  transition-delay: 0s;
+}
+
+.login-panel {
+  width: min(100%, 360px);
+  margin-top: var(--s-5);
+  text-align: center;
+  transition: opacity 180ms var(--ease-out);
+}
+.login[data-phase='intro'] .login-panel {
+  visibility: hidden;
+}
+.login[data-phase='entering'] .login-panel {
+  opacity: 0;
+}
+/* the sign-in rises in a line at a time: after the splash (once the orb has risen clear of it), on arriving quickly,
+   and on each new step */
+.login[data-phase='form'] .login-step > * {
+  animation: rise var(--rise, 460ms) var(--ease-out) backwards;
+  animation-delay: calc(var(--first, 0ms) + var(--k, 0) * var(--each, 40ms));
+}
+.login[data-intro='full'] {
+  --first: 440ms;
+  --each: 55ms;
+}
+.login[data-intro='quick'] {
+  --first: 60ms;
+  --each: 45ms;
+}
+.login[data-intro='done'] {
+  --rise: 320ms;
+  --each: 30ms;
+}
+.login-step > :nth-child(2) {
+  --k: 1;
+}
+.login-step > :nth-child(3) {
+  --k: 2;
+}
+.login-step > :nth-child(4) {
+  --k: 3;
+}
+.login-step > :nth-child(5) {
+  --k: 4;
+}
+.login-step > :nth-child(6) {
+  --k: 5;
+}
+
+.login-title {
+  font: 400 38px / 46px var(--serif);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.login-lead {
+  margin: var(--s-2) auto 0;
+  max-width: 24em;
+  font-size: var(--text-lead);
+  line-height: var(--lh-lead);
+  color: var(--body);
+  text-wrap: balance;
+}
+.login-form {
+  display: grid;
+  gap: 14px;
+  margin-top: var(--s-5);
+  text-align: left;
+}
+.login .field {
+  min-height: 48px;
+  border-radius: var(--r-control-lg);
+}
+.login .btn {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--r-control-lg);
+}
+/* on the cream paper the second button is white, a step up from it like the fields */
+.login .btn:not(.go) {
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px oklch(40% 0.03 90 / 0.05);
+}
+/* the button that's working stays at full strength; the others step back */
+.login .btn:disabled[data-busy] {
+  opacity: 1;
+}
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: var(--s-4) 0;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--quiet);
+}
+.login-or::before,
+.login-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--cream-3);
+}
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--s-2);
+  padding: 2px 4px;
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+/* the code: six boxes in two threes, like the code in the email, with one input over them that takes the typing and
+   a paste. The next box to fill carries the focus ring and a caret. */
+.code-slots {
+  position: relative;
+  display: flex;
+  gap: var(--s-2);
+}
+.code-slot {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: var(--r-control-lg);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 400 24px / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: box-shadow var(--dur-hover) var(--ease-out);
+}
+.code-slot:nth-child(4) {
+  margin-left: var(--s-2);
+}
+.code-slot[data-filled] {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  animation: rise var(--dur-pop) var(--ease-out) backwards;
+}
+.code-slots:not([data-invalid]):focus-within .code-slot[data-next],
+.code-slots:not([data-invalid], [data-ok]):focus-within:not(:has([data-next])) .code-slot:nth-child(6) {
+  box-shadow: var(--focus-ring);
+}
+.code-slots:not([data-invalid]):focus-within .code-slot[data-next]::after {
+  content: '';
+  width: 1.5px;
+  height: 24px;
+  background: var(--v);
+  animation: caret 1s steps(2, jump-none) infinite;
+}
+@keyframes caret {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.code-slots[data-invalid] .code-slot {
+  box-shadow: inset 0 0 0 1.5px var(--rouge);
+}
+.code-slots[data-ok] .code-slot {
+  box-shadow: inset 0 0 0 1.5px var(--v);
+  color: var(--v-ink);
+}
+.code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  /* 16px keeps iOS from zooming in when it's focused */
+  font-size: 16px;
+  cursor: text;
+}
+.code-input:disabled {
+  cursor: default;
+}
+.login-resend {
+  margin-top: var(--s-3);
+  min-height: var(--lh-cap);
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+
+/* what the patient should know before anything else: it's private */
+.login-private {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--cream-3);
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--body);
+  text-wrap: balance;
+}
+.login-private .icon {
+  color: var(--v);
+}
+
+/* ---------- the card's foot: Serova's name and what it is, then the demo's note ---------- */
+.login-sign {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: var(--s-2) var(--s-5) 0;
+  color: var(--slate);
+}
+.login-sign p {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.login[data-intro='full'] .login-sign {
+  animation: rise 800ms var(--ease-out) 700ms backwards;
+}
+.login[data-flying] .login-sign {
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+.login-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  font-size: var(--text-cap);
+  line-height: var(--lh-cap);
+  color: var(--quiet);
+  text-align: center;
+  transition: opacity 420ms var(--ease-out) 380ms;
+}
+.login-foot p {
+  text-wrap: balance;
+}
+.login-foot b {
+  font-weight: 500;
+  color: var(--body);
+}
+.login[data-phase='intro'] .login-foot {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.login[data-flying] .login-foot {
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* the orb it's flying to, in the portal underneath, waits hidden until it lands */
+:root[data-arriving] .sage-orb,
+:root[data-arriving] .orb-slot .orb,
+:root[data-arriving] .sage-fab .live-orb {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .login-back:hover:not(:disabled) {
+    color: var(--ink);
+  }
+  .login .btn:not(.go):hover:not(:disabled) {
+    background: var(--cream-2);
+  }
+}
+
+/* a shorter window (a laptop with its browser's bars): a little tighter, so the card needn't scroll */
+@media (min-width: 1100px) and (max-height: 860px) {
+  .login {
+    --stage-top: 28px;
+  }
+  .login-title {
+    font-size: 34px;
+    line-height: 42px;
+  }
+  .login .field {
+    min-height: 44px;
+  }
+  .login .btn {
+    height: 44px;
+  }
+  .login-or {
+    margin: var(--s-3) 0;
+  }
+  .login-private {
+    margin-top: var(--s-4);
+    padding-top: var(--s-3);
+  }
+  .login-foot {
+    padding: 10px var(--s-5) var(--s-4);
+  }
+}
+
+/* ---------- under 1100px: no painting; the card is the whole screen, on the cream paper ---------- */
+@media (max-width: 1099px) {
+  .login {
+    --band: 0px;
+    --stage-top: clamp(32px, 7dvh, 72px);
+  }
+  .login-card {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+  .login-paper {
+    display: none;
+  }
+  .login-body {
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
+@media (max-width: 640px) {
+  .login-stage {
+    padding-inline: var(--s-4);
+  }
+  .login-title {
+    font-size: 32px;
+    line-height: 40px;
+  }
+  .login-lead {
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  /* 16px keeps iOS from zooming in on the email field */
+  .login .field {
+    font-size: 16px;
+  }
+}
+
+/* reduced motion: the orb stays where the sign-in is (there's no splash), the painting keeps still, and the hand-over
+   is a fade. (Elsewhere every animation becomes a fade; for the painting's endless one that would flicker.) */
+@media (prefers-reduced-motion: reduce) {
+  .login .login-orb {
+    transform: none !important;
+  }
+  .login-art *,
+  .login-art {
+    animation: none !important;
+  }
+}

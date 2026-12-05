@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useCase } from '../data/CaseContext';
 import { weekdayDate } from '../lib/dates';
 import { hrefTo, type PageId, type Route } from '../lib/route';
-import { resetDemo, usePortal } from '../state/portal';
+import { resetDemo, signOut, usePortal } from '../state/portal';
 import { Logo } from './Logo';
 import { Popover } from './Popover';
 import { QuestionsButton } from './Questions';
@@ -16,7 +16,8 @@ const PAGES: { id: PageId; label: string }[] = [
 ];
 
 /* The navigation: Serova's logo, five plain links, the questions for the case review, and at the foot,
-   who this is and when the case review is. On narrow screens it becomes a bar across the top. */
+   who this is, when the case review is, and the two ways out: starting the demo over, and signing out. On narrow
+   screens it becomes a bar across the top. */
 export function Nav({ route }: { route: Route }) {
   const data = useCase();
   const seenResults = usePortal((s) => s.seenResults);
@@ -51,7 +52,12 @@ export function Nav({ route }: { route: Route }) {
           <i aria-hidden="true" />
           Case review {weekdayDate(data.request.review_date)}
         </p>
-        <ResetButton />
+        <div className="nav-actions">
+          <ResetButton />
+          <button type="button" className="reset-button" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </footer>
     </header>
   );

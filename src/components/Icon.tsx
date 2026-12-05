@@ -48,6 +48,18 @@ export const Search = ({ size = 16 }: Props) => (
     <path d="M10.3 10.3l3.2 3.2" />
   </Icon>
 );
+export const Lock = ({ size = 14 }: Props) => (
+  <Icon size={size}>
+    <rect x="3.5" y="7.2" width="9" height="6.3" rx="1.6" />
+    <path d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8" />
+  </Icon>
+);
+export const Key = ({ size = 16 }: Props) => (
+  <Icon size={size}>
+    <circle cx="5.4" cy="8" r="2.6" />
+    <path d="M8 8h5.4M11.3 8v2.1M13.4 8v1.5" />
+  </Icon>
+);
 export const Plus = ({ size = 14 }: Props) => (
   <Icon size={size}>
     <path d="M8 3.5v9M3.5 8h9" />
